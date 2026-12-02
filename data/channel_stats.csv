@@ -1,0 +1,6 @@
+acquisition_channel,customers,orders_per_customer,gmv_per_customer,revenue_per_customer,new_customers_2024_25,total_spend,cac,revenue_per_new_customer,revenue_to_cac
+referral,875,12.7,7581.0,1590.0,733,73300.0,100.0,1551.0,15.51
+google_ads,1529,7.5,4499.0,958.0,1306,526250.0,403.0,974.0,2.42
+instagram,1519,5.3,3207.0,666.0,1271,464930.0,366.0,649.0,1.77
+tiktok,969,2.9,1732.0,348.0,810,335150.0,414.0,365.0,0.88
+organic,2108,9.1,5471.0,1178.0,1781,,,1093.0,

@@ -1,0 +1,118 @@
+Project izha_poruch_analytics {
+  database_type: 'PostgreSQL / BigQuery (conceptual ER)'
+  Note: 'Схема даних сервісу доставки їжі «ЇжаПоруч» (2024–2025 + ab_test_sessions + new_orders)'
+}
+
+Table cities {
+  city varchar [pk, note: 'Назва міста (5 міст)']
+  region varchar
+  latitude decimal(9,6)
+  longitude decimal(9,6)
+  population_k decimal(10,2)
+  launch_date date
+}
+
+Table restaurants {
+  restaurant_id varchar [pk]
+  restaurant_name varchar
+  city varchar [not null, ref: > cities.city, note: 'Місто ресторану = місто замовлення']
+  cuisine varchar
+  price_level int
+  avg_prep_time_min decimal(6,2)
+  commission_rate decimal(5,4)
+  partner_since date
+}
+
+Table couriers {
+  courier_id varchar [pk]
+  city varchar [not null, ref: > cities.city]
+  vehicle_type varchar [note: 'bike / scooter / car']
+  employment_type varchar [note: 'full-time / part-time']
+  hire_date date
+  courier_age int
+}
+
+Table customers {
+  customer_id varchar [pk, note: 'У сирих даних є дублікати та брудні назви міст']
+  signup_date date
+  city varchar [not null, ref: > cities.city, note: 'Потребує нормалізації назв міст']
+  age int
+  gender varchar [note: 'F / M / unknown']
+  acquisition_channel varchar [note: 'organic, google_ads, instagram, tiktok, referral']
+  device_os varchar
+  loyalty_member int [note: '1 / 0']
+}
+
+Table orders {
+  order_id varchar [pk, note: 'У сирих даних є дублікати']
+  customer_id varchar [not null, ref: > customers.customer_id]
+  restaurant_id varchar [not null, ref: > restaurants.restaurant_id]
+  courier_id varchar [ref: > couriers.courier_id, note: 'Порожній у 344 скасованих замовленнях']
+  order_datetime timestamp
+  platform varchar [note: 'ios / android / web']
+  payment_method varchar
+  items_count int
+  subtotal_uah decimal(12,2)
+  discount_uah decimal(12,2)
+  delivery_fee_uah decimal(12,2)
+  total_uah decimal(12,2)
+  tip_uah decimal(12,2)
+  promo_code varchar
+  distance_km decimal(6,2)
+  status varchar [note: 'delivered / cancelled']
+  cancel_reason varchar
+  prep_time_min decimal(6,2)
+  promised_time_min decimal(6,2)
+  delivery_time_min decimal(6,2)
+  customer_rating decimal(3,2)
+}
+
+Table weather_daily {
+  date date [note: 'Зв’язується з orders через restaurants.city та DATE(order_datetime)']
+  city varchar [ref: > cities.city, note: 'Складений PK: (city, date)']
+  "condition" varchar [note: 'clear / cloudy / rain / snow']
+  temp_c decimal(5,2)
+  precipitation_mm decimal(6,2)
+
+  indexes {
+    (city, date) [pk]
+  }
+}
+
+Table marketing_spend {
+  month date [note: 'Перший день місяця; складений PK: (month, city, channel)']
+  city varchar
+  channel varchar [note: 'Для organic витрат немає; для referral це бонуси']
+  spend_uah decimal(12,2)
+
+  indexes {
+    (month, city, channel) [pk]
+  }
+}
+
+Table ab_test_sessions {
+  session_id varchar [pk]
+  customer_id varchar [not null, ref: > customers.customer_id]
+  session_datetime timestamp [note: 'Тест 15.10–30.11.2025']
+  test_group varchar [note: 'control / treatment']
+  device_os varchar
+  city varchar
+  checkout_time_sec decimal(10,2)
+  converted int [note: '1 / 0']
+  order_value_uah decimal(12,2) [note: 'Лише для converted = 1']
+}
+
+Table new_orders {
+  order_id varchar [pk, note: 'Січень 2026, без delivery_time_min (для Блоку 5)']
+  customer_id varchar [not null, ref: > customers.customer_id]
+  restaurant_id varchar [not null, ref: > restaurants.restaurant_id]
+  courier_id varchar [ref: > couriers.courier_id]
+  order_datetime timestamp
+  platform varchar
+  items_count int
+  distance_km decimal(6,2)
+  promised_time_min decimal(6,2)
+}
+
+Ref: marketing_spend.city > cities.city
+
