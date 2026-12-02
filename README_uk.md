@@ -49,7 +49,7 @@ presentation/ слайди + PDF
 SQL (BigQuery), Tableau Public, Python (pandas, scipy, scikit-learn, xgboost, matplotlib, seaborn), Google Colab, GitHub. [Google Sheets: лог очищення — видалити рядок, якщо не робила.]
 
 ## Посилання
-- Tableau Public (дашборди й Story): (https://public.tableau.com:9443/views/tableaufinal_project/Story1?:language=en-US&:sid=&:redirect=auth&:display_count=n&:origin=viz_share_link)
+- Tableau Public (дашборди й Story): (https://public.tableau.com/views/tableaufinal_project/Story1?:language=en-US&:sid=&:redirect=auth&:display_count=n&:origin=viz_share_link)
 - Презентація: `presentation/`
 
 ## Рекомендації
