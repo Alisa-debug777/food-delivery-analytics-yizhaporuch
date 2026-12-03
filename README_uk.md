@@ -50,6 +50,7 @@ SQL (BigQuery), Tableau Public, Python (pandas, scipy, scikit-learn, xgboost, ma
 
 ## Посилання
 - Tableau Public (дашборди й Story): (https://public.tableau.com/views/tableaufinal_project/Story1?:language=en-US&:sid=&:redirect=auth&:display_count=n&:origin=viz_share_link)
+Google Sheet: https://docs.google.com/spreadsheets/d/1f7mkGmlfuZ49B4lBJPMGHMGICJD7wwqhQnC80nP6TMw/edit?usp=sharing
 - Презентація: `presentation/`
 
 ## Рекомендації
