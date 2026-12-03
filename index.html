@@ -1,0 +1,2181 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ЇжаПоруч — Food Delivery Analytics (2024–2025)</title>
+<style>
+  :root {
+    --primary: #E06624;
+    --primary-dark: #B84D14;
+    --primary-light: #FFF3EC;
+    --secondary: #1E3A2F;
+    --secondary-light: #EAF2EE;
+    --accent: #2D6A4F;
+    --bg: #FAF9F6;
+    --card: #FFFFFF;
+    --text: #1F2421;
+    --muted: #5C6660;
+    --border: #E5E2DC;
+    --danger: #C0392B;
+    --danger-bg: #FDEDEC;
+    --success: #1E8449;
+    --success-bg: #EAFAF1;
+    --code-bg: #161B22;
+    --code-text: #E6EDF3;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: #141715;
+    color: var(--text);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Language visibility */
+  [data-lang] { display: none; }
+  body.lang-uk [data-lang="uk"] { display: revert; }
+  body.lang-en [data-lang="en"] { display: revert; }
+  body.lang-de [data-lang="de"] { display: revert; }
+
+  body.lang-uk div[data-lang="uk"],
+  body.lang-en div[data-lang="en"],
+  body.lang-de div[data-lang="de"] { display: block; }
+
+  body.lang-uk span[data-lang="uk"],
+  body.lang-en span[data-lang="en"],
+  body.lang-de span[data-lang="de"] { display: inline; }
+
+  .deck-wrapper {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    position: relative;
+  }
+
+  .slide {
+    display: none;
+    width: 100%;
+    max-width: 1320px;
+    height: 100%;
+    max-height: 760px;
+    background: var(--bg);
+    border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    padding: 32px 46px;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+    animation: fadeIn 0.25s ease;
+  }
+
+  .slide.active { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Header & Footer */
+  .slide-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    gap: 16px;
+  }
+
+  .slide-tag {
+    display: inline-block;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-weight: 700;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 3px 10px;
+    border-radius: 6px;
+    margin-bottom: 5px;
+  }
+
+  .slide-title {
+    font-size: 25px;
+    font-weight: 800;
+    color: var(--secondary);
+    line-height: 1.2;
+  }
+
+  .slide-subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .action-chip {
+    background: var(--secondary);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s;
+  }
+
+  .action-chip:hover { background: var(--primary); }
+  .action-chip.outline {
+    background: var(--card);
+    color: var(--secondary);
+    border: 1px solid var(--border);
+  }
+  .action-chip.outline:hover {
+    border-color: var(--primary);
+    color: var(--primary-dark);
+  }
+
+  .slide-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+    margin-top: 12px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .brand-mark { font-weight: 700; color: var(--primary); }
+
+  /* Title Slide */
+  .title-slide {
+    background: linear-gradient(135deg, var(--secondary) 0%, #13261E 65%, #2B1D16 100%);
+    color: #FFFFFF;
+    justify-content: center;
+    padding: 50px 66px;
+  }
+
+  .title-slide .badge {
+    display: inline-block;
+    background: rgba(224, 102, 36, 0.22);
+    border: 1px solid var(--primary);
+    color: #FF9E6D;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    width: fit-content;
+  }
+
+  .title-slide h1 {
+    font-size: 50px;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 14px;
+    letter-spacing: -0.02em;
+  }
+
+  .title-slide h1 span { color: var(--primary); }
+
+  .title-slide p.lead {
+    font-size: 18px;
+    color: #D2DCD7;
+    max-width: 880px;
+    line-height: 1.5;
+    margin-bottom: 22px;
+  }
+
+  .tool-badges {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .tool-pill {
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #F4F7F5;
+    padding: 6px 13px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .hero-links {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+
+  .hero-btn {
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.15s, background 0.15s;
+  }
+
+  .hero-btn.primary { background: var(--primary); color: #fff; }
+  .hero-btn.primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+  .hero-btn.secondary {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.28);
+  }
+  .hero-btn.secondary:hover { background: rgba(255,255,255,0.18); transform: translateY(-1px); }
+
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    border-top: 1px solid rgba(255,255,255,0.15);
+    padding-top: 20px;
+  }
+
+  .meta-item label {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #93A69C;
+    margin-bottom: 4px;
+  }
+
+  .meta-item span { font-size: 15px; font-weight: 600; color: #FFFFFF; }
+
+  /* Layouts */
+  .content-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    overflow: hidden;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: stretch; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .card h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--secondary);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--primary);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .kpi-card.green { border-top-color: var(--accent); }
+  .kpi-value { font-size: 28px; font-weight: 800; color: var(--secondary); line-height: 1.1; margin: 4px 0; }
+  .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi-sub { font-size: 12.5px; color: var(--success); font-weight: 600; }
+  .kpi-sub.warn { color: var(--primary-dark); }
+
+  ul.clean-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  ul.clean-list li {
+    position: relative;
+    padding-left: 18px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--text);
+  }
+  ul.clean-list li::before {
+    content: "▸";
+    position: absolute;
+    left: 0;
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    background: var(--card);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  th {
+    background: var(--secondary);
+    color: #FFFFFF;
+    text-align: left;
+    padding: 8px 11px;
+    font-weight: 600;
+    font-size: 12px;
+  }
+  td { padding: 7px 11px; border-bottom: 1px solid var(--border); color: var(--text); }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: #F9F8F5; }
+  tr.highlight-row td { background: var(--primary-light); font-weight: 700; color: var(--secondary); }
+  tr.success-row td { background: var(--success-bg); font-weight: 700; color: var(--secondary); }
+
+  .tab-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    background: #EFECE6;
+    border: 1px solid var(--border);
+    color: var(--secondary);
+    padding: 6px 13px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .chart-box {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+
+  .bar-group { display: flex; flex-direction: column; gap: 9px; }
+  .bar-row { display: flex; flex-direction: column; gap: 3px; }
+  .bar-meta { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; }
+  .bar-track { width: 100%; height: 10px; background: #EAE7E1; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--primary); border-radius: 999px; transition: width 0.35s ease; }
+  .bar-fill.green { background: var(--accent); }
+  .bar-fill.danger { background: var(--danger); }
+  .bar-fill.secondary { background: var(--secondary); }
+
+  .heat-cell {
+    text-align: center;
+    font-weight: 700;
+    font-size: 12px;
+    border-radius: 4px;
+  }
+
+  .er-container {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  pre.code-block {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 12px;
+    line-height: 1.45;
+    overflow-x: auto;
+    max-height: 360px;
+  }
+
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal-card {
+    background: var(--bg);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 900px;
+    max-height: 86vh;
+    padding: 24px 28px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+  }
+
+  .close-modal {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: none;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .callout {
+    background: var(--primary-light);
+    border-left: 4px solid var(--primary);
+    padding: 10px 14px;
+    border-radius: 0 10px 10px 0;
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+  .callout.green { background: var(--secondary-light); border-left-color: var(--accent); }
+
+  .pill { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11.5px; font-weight: 700; }
+  .pill.good { background: var(--success-bg); color: var(--success); }
+  .pill.bad { background: var(--danger-bg); color: var(--danger); }
+  .pill.neutral { background: #EFECE6; color: var(--secondary); }
+
+  .controls {
+    height: 54px;
+    background: #101211;
+    border-top: 1px solid #2A2E2C;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    color: #D2DCD7;
+    font-size: 13.5px;
+    gap: 12px;
+  }
+
+  .lang-switcher {
+    display: flex;
+    background: #1E2220;
+    border: 1px solid #343B37;
+    border-radius: 8px;
+    padding: 3px;
+    gap: 4px;
+  }
+
+  .lang-btn {
+    background: transparent;
+    color: #AEB8B2;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .lang-btn.active {
+    background: var(--primary);
+    color: #FFFFFF;
+  }
+
+  .nav-buttons { display: flex; gap: 8px; align-items: center; }
+
+  button.nav-btn {
+    background: #252A27;
+    color: #FFFFFF;
+    border: 1px solid #3A423E;
+    padding: 6px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  button.nav-btn:hover { background: var(--primary); border-color: var(--primary); }
+  button.nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .progress-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 4px;
+    background: var(--primary);
+    transition: width 0.25s ease;
+  }
+
+  @media print {
+    body { background: #FFFFFF; overflow: visible; height: auto; }
+    .controls, .modal-backdrop { display: none !important; }
+    .deck-wrapper { display: block; padding: 0; }
+    .slide {
+      display: flex !important;
+      page-break-after: always;
+      box-shadow: none;
+      border-radius: 0;
+      max-width: 100%;
+      max-height: none;
+      height: 100vh;
+    }
+  }
+</style>
+</head>
+<body class="lang-uk">
+
+<div class="deck-wrapper">
+
+  <!-- SLIDE 1: TITLE -->
+  <section class="slide title-slide active">
+    <div>
+      <div class="badge">
+        <span data-lang="uk">Фінальний проєкт з дата-аналітики • 2024–2025</span>
+        <span data-lang="en">Final Data Analytics Capstone Project • 2024–2025</span>
+        <span data-lang="de">Abschlussprojekt Datenanalyse • 2024–2025</span>
+      </div>
+      <h1>Їжа<span>Поруч</span></h1>
+      <p class="lead">
+        <span data-lang="uk">Увесь аналіз виконано комплексно у <strong>Google Sheets</strong>, <strong>SQL (BigQuery)</strong>, <strong>Tableau</strong> та <strong>Python</strong>: від ER-діаграми й очищення 9 таблиць до інтерактивних дашбордів, Pivot Tables, A/B-тесту checkout та ML-моделі часу доставки.</span>
+        <span data-lang="en">The entire analysis was executed end-to-end across <strong>Google Sheets</strong>, <strong>SQL (BigQuery)</strong>, <strong>Tableau</strong>, and <strong>Python</strong>: from ER diagram & 9-table cleaning to interactive dashboards, Pivot Tables, checkout A/B testing, and delivery-time ML modeling.</span>
+        <span data-lang="de">Die gesamte Analyse erfolgte durchgängig in <strong>Google Sheets</strong>, <strong>SQL (BigQuery)</strong>, <strong>Tableau</strong> und <strong>Python</strong>: vom ER-Diagramm & Bereinigung von 9 Tabellen bis zu interaktiven Dashboards, Pivot-Tabellen, Checkout-A/B-Test und ML-Lieferzeitprognose.</span>
+      </p>
+      <div class="tool-badges">
+        <span class="tool-pill">📗 <span data-lang="uk">Google Sheets (Pivot та Log)</span><span data-lang="en">Google Sheets (Pivot & Log)</span><span data-lang="de">Google Sheets (Pivot & Log)</span></span>
+        <span class="tool-pill">🗄️ <span data-lang="uk">SQL (BigQuery)</span><span data-lang="en">SQL (BigQuery)</span><span data-lang="de">SQL (BigQuery)</span></span>
+        <span class="tool-pill">📊 <span data-lang="uk">Tableau Public</span><span data-lang="en">Tableau Public</span><span data-lang="de">Tableau Public</span></span>
+        <span class="tool-pill">🐍 <span data-lang="uk">Python (Статистика та ML)</span><span data-lang="en">Python (Stats & ML)</span><span data-lang="de">Python (Statistik & ML)</span></span>
+      </div>
+      <div class="hero-links">
+        <a class="hero-btn primary" href="https://public.tableau.com/views/tableaufinal_project/Story1?:language=en-US&:sid=&:redirect=auth&:display_count=n&:origin=viz_share_link" target="_blank" rel="noopener">
+          📊 <span data-lang="uk">Відкрити Tableau Public Story</span><span data-lang="en">Open Tableau Public Story</span><span data-lang="de">Tableau Public Story öffnen</span>
+        </a>
+        <a class="hero-btn secondary" href="https://github.com/Alisa-debug777/food-delivery-analytics-yizhaporuch" target="_blank" rel="noopener">
+          💻 <span data-lang="uk">Репозиторій GitHub</span><span data-lang="en">GitHub Repository</span><span data-lang="de">GitHub-Repository</span>
+        </a>
+      </div>
+    </div>
+    <div class="meta-grid">
+      <div class="meta-item">
+        <label><span data-lang="uk">База даних</span><span data-lang="en">Database Scope</span><span data-lang="de">Datenumfang</span></label>
+        <span><span data-lang="uk">9 таблиць • 54 899 замовлень</span><span data-lang="en">9 tables • 54,899 orders</span><span data-lang="de">9 Tabellen • 54.899 Bestellungen</span></span>
+      </div>
+      <div class="meta-item">
+        <label><span data-lang="uk">Інструменти</span><span data-lang="en">Tools Used</span><span data-lang="de">Werkzeuge</span></label>
+        <span><span data-lang="uk">Sheets • SQL • Tableau • Python</span><span data-lang="en">Sheets • SQL • Tableau • Python</span><span data-lang="de">Sheets • SQL • Tableau • Python</span></span>
+      </div>
+      <div class="meta-item">
+        <label><span data-lang="uk">Авторка</span><span data-lang="en">Author</span><span data-lang="de">Autorin</span></label>
+        <span>Alisa Andrieieva</span>
+      </div>
+      <div class="meta-item">
+        <label><span data-lang="uk">Географія</span><span data-lang="en">Geography</span><span data-lang="de">Geografie</span></label>
+        <span><span data-lang="uk">5 міст України (2024–2025)</span><span data-lang="en">5 cities in Ukraine (2024–2025)</span><span data-lang="de">5 Städte in der Ukraine (2024–2025)</span></span>
+      </div>
+    </div>
+    <div class="progress-bar" style="width: 8.33%;"></div>
+  </section>
+
+  <!-- SLIDE 2: ER-ДІАГРАМА (REPLACING TABLE CONNECTIONS) -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-tag">01 • <span data-lang="uk">ER-діаграма бази даних</span><span data-lang="en">Database ER Diagram</span><span data-lang="de">Datenbank-ER-Diagramm</span></div>
+        <div class="slide-title">
+          <span data-lang="uk">ER-діаграма проєкту: зв'язки ключів між 9 таблицями</span>
+          <span data-lang="en">Project ER Diagram: Primary & Foreign Key Relationships Across 9 Tables</span>
+          <span data-lang="de">Projekt-ER-Diagramm: Primär- & Fremdschlüsselbeziehungen der 9 Tabellen</span>
+        </div>
+        <div class="slide-subtitle">
+          <span data-lang="uk">Схема даних інтегрується у Google Sheets, BigQuery SQL, Tableau та Python</span>
+          <span data-lang="en">Unified schema across Google Sheets, BigQuery SQL, Tableau, and Python</span>
+          <span data-lang="de">Einheitliches Schema in Google Sheets, BigQuery SQL, Tableau und Python</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="action-chip" onclick="openModal('sql_ddl')"><span data-lang="uk">SQL DDL та JOIN</span><span data-lang="en">SQL DDL & JOIN</span><span data-lang="de">SQL DDL & JOIN</span></button>
+      </div>
+    </div>
+    <div class="content-body">
+      <div class="er-container">
+        <svg viewBox="0 0 1160 400" width="100%" height="352" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#E06624"/>
+            </marker>
+            <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#2D6A4F"/>
+            </marker>
+          </defs>
+
+          <!-- Connector Lines matching dbdiagram.io schema -->
+          <path d="M 185 158 L 210 158 L 210 66 L 235 66" stroke="#2D6A4F" stroke-width="1.8" fill="none" marker-end="url(#arrow-green)"/>
+          <path d="M 185 158 L 210 158 L 210 318 L 235 318" stroke="#2D6A4F" stroke-width="1.8" fill="none" marker-end="url(#arrow-green)"/>
+          <path d="M 185 158 L 310 158 L 310 72 L 340 72" stroke="#2D6A4F" stroke-width="1.8" fill="none" marker-end="url(#arrow-green)"/>
+          <path d="M 185 158 L 310 158 L 310 185 L 340 185" stroke="#2D6A4F" stroke-width="1.8" fill="none" marker-end="url(#arrow-green)"/>
+          <path d="M 185 158 L 310 158 L 310 296 L 340 296" stroke="#2D6A4F" stroke-width="1.8" fill="none" marker-end="url(#arrow-green)"/>
+
+          <path d="M 555 258 L 635 258 L 635 66 L 675 66" stroke="#E06624" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+          <path d="M 555 258 L 620 258 L 620 356 L 645 356" stroke="#E06624" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+          <path d="M 555 258 L 635 258 L 635 266 L 875 266" stroke="#E06624" stroke-width="1.6" stroke-dasharray="4,3" fill="none" marker-end="url(#arrow)"/>
+
+          <path d="M 555 44 L 650 44 L 650 84 L 675 84" stroke="#E06624" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+          <path d="M 555 44 L 845 44 L 845 284 L 875 284" stroke="#E06624" stroke-width="1.6" stroke-dasharray="4,3" fill="none" marker-end="url(#arrow)"/>
+
+          <path d="M 555 152 L 662 152 L 662 102 L 675 102" stroke="#E06624" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+          <path d="M 555 152 L 858 152 L 858 302 L 875 302" stroke="#E06624" stroke-width="1.6" stroke-dasharray="4,3" fill="none" marker-end="url(#arrow)"/>
+
+          <!-- weather_daily -->
+          <rect x="235" y="14" width="165" height="96" rx="8" fill="#FFFFFF" stroke="#1F78B4" stroke-width="1.8"/>
+          <rect x="235" y="14" width="165" height="22" rx="7" fill="#1F78B4"/>
+          <text x="245" y="29" font-size="11.5" font-weight="700" fill="#FFFFFF">weather_daily</text>
+          <text x="245" y="49" font-size="10.5" font-weight="700" fill="#1F2421">🔑 date <tspan fill="#5C6660" font-weight="400">date</tspan></text>
+          <text x="245" y="65" font-size="10.5" font-weight="700" fill="#B84D14">🔑🔗 city <tspan fill="#5C6660" font-weight="400">varchar</tspan></text>
+          <text x="245" y="81" font-size="10.5" fill="#1F2421">condition, temp_c (5,2)</text>
+          <text x="245" y="97" font-size="10.5" fill="#1F2421">precipitation_mm (6,2)</text>
+
+          <!-- cities -->
+          <rect x="18" y="116" width="167" height="114" rx="8" fill="#FFFFFF" stroke="#1F78B4" stroke-width="1.8"/>
+          <rect x="18" y="116" width="167" height="22" rx="7" fill="#1F78B4"/>
+          <text x="28" y="131" font-size="11.5" font-weight="700" fill="#FFFFFF">cities</text>
+          <text x="28" y="152" font-size="10.5" font-weight="700" fill="#1F2421">🔑 city <tspan fill="#5C6660" font-weight="400">varchar</tspan></text>
+          <text x="28" y="168" font-size="10.5" fill="#1F2421">region <tspan fill="#5C6660">varchar</tspan></text>
+          <text x="28" y="184" font-size="10.5" fill="#1F2421">latitude, longitude (9,6)</text>
+          <text x="28" y="200" font-size="10.5" fill="#1F2421">population_k <tspan fill="#5C6660">decimal(10,2)</tspan></text>
+          <text x="28" y="216" font-size="10.5" fill="#1F2421">launch_date <tspan fill="#5C6660">date</tspan></text>
+
+          <!-- marketing_spend -->
+          <rect x="235" y="278" width="175" height="92" rx="8" fill="#FFFFFF" stroke="#1F78B4" stroke-width="1.8"/>
+          <rect x="235" y="278" width="175" height="22" rx="7" fill="#1F78B4"/>
+          <text x="245" y="293" font-size="11.5" font-weight="700" fill="#FFFFFF">marketing_spend</text>
+          <text x="245" y="314" font-size="10.5" font-weight="700" fill="#1F2421">🔑 month <tspan fill="#5C6660" font-weight="400">date</tspan></text>
+          <text x="245" y="330" font-size="10.5" font-weight="700" fill="#B84D14">🔑🔗 city <tspan fill="#5C6660" font-weight="400">varchar</tspan></text>
+          <text x="245" y="346" font-size="10.5" font-weight="700" fill="#1F2421">🔑 channel <tspan fill="#5C6660" font-weight="400">varchar</tspan></text>
+          <text x="245" y="362" font-size="10.5" fill="#1F2421">spend_uah <tspan fill="#5C6660">decimal(12,2)</tspan></text>
+
+          <!-- restaurants -->
+          <rect x="340" y="14" width="215" height="114" rx="8" fill="#FFFFFF" stroke="#1F78B4" stroke-width="1.8"/>
+          <rect x="340" y="14" width="215" height="22" rx="7" fill="#1F78B4"/>
+          <text x="350" y="29" font-size="11.5" font-weight="700" fill="#FFFFFF">restaurants</text>
+          <text x="350" y="49" font-size="10.5" font-weight="700" fill="#1F2421">🔑 restaurant_id <tspan fill="#5C6660" font-weight="400">varchar</tspan></text>
+          <text x="350" y="64" font-size="10.5" fill="#1F2421">restaurant_name, cuisine</text>
+          <text x="350" y="79" font-size="10.5" font-weight="700" fill="#B84D14">🔗 city <tspan fill="#5C6660" font-weight="400">varchar NN</tspan></text>
+          <text x="350" y="94" font-size="10.5" fill="#1F2421">price_level (int), avg_prep_time_min</text>
+          <text x="350" y="109" font-size="10.5" fill="#1F2421">commission_rate <tspan fill="#5C6660">decimal(5,4)</tspan></text>
+          <text x="350" y="123" font-size="10.5" fill="#1F2421">partner_since <tspan fill="#5C6660">date</tspan></text>
+
+          <!-- couriers -->
+          <rect x="340" y="136" width="215" height="96" rx="8" fill="#FFFFFF" stroke="#1F78B4" stroke-width="1.8"/>
+          <rect x="340" y="136" width="215" height="22" rx="7" fill="#1F78B4"/>
+          <text x="350" y="151" font-size="11.5" font-weight="700" fill="#FFFFFF">couriers</text>
+          <text x="350" y="171" font-size="10.5" font-weight="700" fill="#1F2421">🔑 courier_id <tspan fill="#5C6660" font-weight="400">varchar</tspan></text>
+          <text x="350" y="187" font-size="10.5" font-weight="700" fill="#B84D14">🔗 city <tspan fill="#5C6660" font-weight="400">varchar NN</tspan></text>
+          <text x="350" y="203" font-size="10.5" fill="#1F2421">vehicle_type, employment_type</text>
+          <text x="350" y="219" font-size="10.5" fill="#1F2421">hire_date (date), courier_age (int)</text>
+
+          <!-- customers -->
+          <rect x="340" y="240" width="215" height="114" rx="8" fill="#FFFFFF" stroke="#1F78B4" stroke-width="1.8"/>
+          <rect x="340" y="240" width="215" height="22" rx="7" fill="#1F78B4"/>
+          <text x="350" y="255" font-size="11.5" font-weight="700" fill="#FFFFFF">customers</text>
+          <text x="350" y="275" font-size="10.5" font-weight="700" fill="#1F2421">🔑 customer_id <tspan fill="#5C6660" font-weight="400">varchar</tspan></text>
+          <text x="350" y="290" font-size="10.5" fill="#1F2421">signup_date <tspan fill="#5C6660">date</tspan></text>
+          <text x="350" y="305" font-size="10.5" font-weight="700" fill="#B84D14">🔗 city <tspan fill="#5C6660" font-weight="400">varchar NN</tspan></text>
+          <text x="350" y="320" font-size="10.5" fill="#1F2421">age (int), gender <tspan fill="#5C6660">varchar</tspan></text>
+          <text x="350" y="335" font-size="10.5" fill="#1F2421">acquisition_channel, device_os</text>
+          <text x="350" y="349" font-size="10.5" fill="#1F2421">loyalty_member <tspan fill="#5C6660">int</tspan></text>
+
+          <!-- orders -->
+          <rect x="675" y="14" width="215" height="218" rx="8" fill="#FFF3EC" stroke="#E06624" stroke-width="2.2"/>
+          <rect x="675" y="14" width="215" height="22" rx="7" fill="#1F78B4"/>
+          <text x="685" y="29" font-size="11.5" font-weight="700" fill="#FFFFFF">orders</text>
+          <text x="685" y="49" font-size="10.5" font-weight="700" fill="#1F2421">🔑 order_id <tspan fill="#5C6660" font-weight="400">varchar</tspan></text>
+          <text x="685" y="65" font-size="10.5" font-weight="700" fill="#B84D14">🔗 customer_id <tspan fill="#5C6660" font-weight="400">varchar NN</tspan></text>
+          <text x="685" y="81" font-size="10.5" font-weight="700" fill="#B84D14">🔗 restaurant_id <tspan fill="#5C6660" font-weight="400">varchar NN</tspan></text>
+          <text x="685" y="97" font-size="10.5" font-weight="700" fill="#B84D14">🔗 courier_id <tspan fill="#5C6660" font-weight="400">varchar</tspan></text>
+          <text x="685" y="113" font-size="10.5" fill="#1F2421">order_datetime <tspan fill="#5C6660">timestamp</tspan></text>
+          <text x="685" y="129" font-size="10.5" fill="#1F2421">platform, payment_method, items_count</text>
+          <text x="685" y="145" font-size="10.5" fill="#1F2421">subtotal, discount, delivery_fee, total</text>
+          <text x="685" y="161" font-size="10.5" fill="#1F2421">tip_uah, promo_code, distance_km</text>
+          <text x="685" y="177" font-size="10.5" fill="#1F2421">status, cancel_reason</text>
+          <text x="685" y="193" font-size="10.5" fill="#1F2421">prep_time_min, promised_time_min</text>
+          <text x="685" y="209" font-size="10.5" fill="#1F2421">delivery_time_min, customer_rating</text>
+
+          <!-- ab_test_sessions -->
+          <rect x="645" y="254" width="205" height="132" rx="8" fill="#FFFFFF" stroke="#1F78B4" stroke-width="1.8"/>
+          <rect x="645" y="254" width="205" height="22" rx="7" fill="#1F78B4"/>
+          <text x="655" y="269" font-size="11.5" font-weight="700" fill="#FFFFFF">ab_test_sessions</text>
+          <text x="655" y="289" font-size="10.5" font-weight="700" fill="#1F2421">🔑 session_id <tspan fill="#5C6660" font-weight="400">varchar</tspan></text>
+          <text x="655" y="305" font-size="10.5" font-weight="700" fill="#B84D14">🔗 customer_id <tspan fill="#5C6660" font-weight="400">varchar</tspan></text>
+          <text x="655" y="321" font-size="10.5" fill="#1F2421">session_datetime, test_group</text>
+          <text x="655" y="337" font-size="10.5" fill="#1F2421">device_os, city, checkout_time_sec</text>
+          <text x="655" y="353" font-size="10.5" fill="#1F2421">converted (int), order_value_uah</text>
+
+          <!-- new_orders -->
+          <rect x="875" y="240" width="265" height="146" rx="8" fill="#FFFFFF" stroke="#1F78B4" stroke-width="1.8"/>
+          <rect x="875" y="240" width="265" height="22" rx="7" fill="#1F78B4"/>
+          <text x="885" y="255" font-size="11.5" font-weight="700" fill="#FFFFFF">new_orders</text>
+          <text x="885" y="275" font-size="10.5" font-weight="700" fill="#1F2421">🔑 order_id <tspan fill="#5C6660" font-weight="400">varchar</tspan></text>
+          <text x="885" y="291" font-size="10.5" font-weight="700" fill="#B84D14">🔗 customer_id <tspan fill="#5C6660" font-weight="400">varchar NN</tspan></text>
+          <text x="885" y="307" font-size="10.5" font-weight="700" fill="#B84D14">🔗 restaurant_id <tspan fill="#5C6660" font-weight="400">varchar NN</tspan></text>
+          <text x="885" y="323" font-size="10.5" font-weight="700" fill="#B84D14">🔗 courier_id <tspan fill="#5C6660" font-weight="400">varchar</tspan></text>
+          <text x="885" y="339" font-size="10.5" fill="#1F2421">order_datetime (timestamp), platform</text>
+          <text x="885" y="355" font-size="10.5" fill="#1F2421">items_count (int), distance_km (6,2)</text>
+          <text x="885" y="371" font-size="10.5" fill="#1F2421">promised_time_min <tspan fill="#5C6660">decimal(6,2)</tspan></text>
+        </svg>
+      </div>
+      <div class="callout green">
+        <strong><span data-lang="uk">Мультиінструментальний workflow:</span><span data-lang="en">Multi-Tool Analytics Workflow:</span><span data-lang="de">Multi-Tool-Analyse-Workflow:</span></strong>
+        <span data-lang="uk">увесь аналіз виконано у <strong>Google Sheets</strong> (зведені таблиці, перевірка метрик), <strong>SQL (BigQuery)</strong> (ETL, вітрини, КП1–КП6), <strong>Tableau</strong> (дашборди та Story) та <strong>Python</strong> (статистичні тести й ML).</span>
+        <span data-lang="en">all analysis performed across <strong>Google Sheets</strong> (pivots & checks), <strong>SQL (BigQuery)</strong> (ETL, views, KQ1–KQ6), <strong>Tableau</strong> (dashboards & Story), and <strong>Python</strong> (statistical tests & ML).</span>
+        <span data-lang="de">gesamte Analyse in <strong>Google Sheets</strong> (Pivots & Checks), <strong>SQL (BigQuery)</strong> (ETL, Views, KQ1–KQ6), <strong>Tableau</strong> (Dashboards & Story) sowie <strong>Python</strong> (Statistik & ML).</span>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>
+        <span class="brand-mark">ЇжаПоруч</span> •
+        <span data-lang="uk">ER-діаграма • Sheets + SQL + Tableau + Python</span>
+        <span data-lang="en">ER Diagram • Sheets + SQL + Tableau + Python</span>
+        <span data-lang="de">ER-Diagramm • Sheets + SQL + Tableau + Python</span>
+      </span>
+      <span>2 / 12</span>
+    </div>
+    <div class="progress-bar" style="width: 16.66%;"></div>
+  </section>
+
+  <!-- SLIDE 3: DATA QUALITY & CLEANING -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-tag">02 • <span data-lang="uk">Очищення даних</span><span data-lang="en">Data Quality & Cleaning</span><span data-lang="de">Datenqualität & Bereinigung</span></div>
+        <div class="slide-title">
+          <span data-lang="uk">Аудит та очищення даних: 55 078 → 54 899 замовлень</span>
+          <span data-lang="en">Data Quality Audit: 55,078 → 54,899 Clean Orders</span>
+          <span data-lang="de">Datenqualitäts-Audit: 55.078 → 54.899 bereinigte Bestellungen</span>
+        </div>
+        <div class="slide-subtitle">
+          <span data-lang="uk">Узгодженість усіх метрик між Google Sheets, SQL (BigQuery), Tableau та Python</span>
+          <span data-lang="en">100% metric consistency across Google Sheets, SQL (BigQuery), Tableau, and Python</span>
+          <span data-lang="de">100% Kennzahlenkonsistenz zwischen Google Sheets, SQL (BigQuery), Tableau und Python</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="action-chip" onclick="openModal('sql_clean')"><span data-lang="uk">SQL Очищення</span><span data-lang="en">SQL Cleaning</span><span data-lang="de">SQL Bereinigung</span></button>
+      </div>
+    </div>
+    <div class="content-body">
+      <div class="grid-4">
+        <div class="kpi-card green">
+          <div class="kpi-label"><span data-lang="uk">Замовлення (очищені)</span><span data-lang="en">Orders (Clean)</span><span data-lang="de">Bestellungen (bereinigt)</span></div>
+          <div class="kpi-value"><span data-lang="uk">54 899</span><span data-lang="en">54,899</span><span data-lang="de">54.899</span></div>
+          <div class="kpi-sub"><span data-lang="uk">−140 дублікатів, −39 аномалій</span><span data-lang="en">−140 duplicates, −39 anomalies</span><span data-lang="de">−140 Duplikate, −39 Anomalien</span></div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-label"><span data-lang="uk">Доставлено / Скасовано</span><span data-lang="en">Delivered / Cancelled</span><span data-lang="de">Zugestellt / Storniert</span></div>
+          <div class="kpi-value"><span data-lang="uk">52 655</span><span data-lang="en">52,655</span><span data-lang="de">52.655</span></div>
+          <div class="kpi-sub"><span data-lang="uk">2 244 скасовано (4,09%)</span><span data-lang="en">2,244 cancelled (4.09%)</span><span data-lang="de">2.244 storniert (4,09%)</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><span data-lang="uk">Клієнти (очищені)</span><span data-lang="en">Customers (Clean)</span><span data-lang="de">Kunden (bereinigt)</span></div>
+          <div class="kpi-value"><span data-lang="uk">7 000</span><span data-lang="en">7,000</span><span data-lang="de">7.000</span></div>
+          <div class="kpi-sub"><span data-lang="uk">із 7 025 вихідних записів</span><span data-lang="en">out of 7,025 raw records</span><span data-lang="de">von 7.025 Rohdatensätzen</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><span data-lang="uk">Дохід платформи</span><span data-lang="en">Platform Revenue</span><span data-lang="de">Plattformumsatz</span></div>
+          <div class="kpi-value"><span data-lang="uk">6,69 млн ₴</span><span data-lang="en">UAH 6.69M</span><span data-lang="de">6,69 Mio. ₴</span></div>
+          <div class="kpi-sub"><span data-lang="uk">GMV: 31,59 млн ₴</span><span data-lang="en">GMV: UAH 31.59M</span><span data-lang="de">GMV: 31,59 Mio. ₴</span></div>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th><span data-lang="uk">Виявлена проблема</span><span data-lang="en">Data Issue</span><span data-lang="de">Datenproblem</span></th>
+            <th><span data-lang="uk">Рядків</span><span data-lang="en">Rows</span><span data-lang="de">Zeilen</span></th>
+            <th><span data-lang="uk">Рішення в ETL</span><span data-lang="en">ETL Decision</span><span data-lang="de">ETL-Lösung</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <span data-lang="uk">Повні дублікати в <code>orders</code> / <code>customers</code></span>
+              <span data-lang="en">Exact duplicates in <code>orders</code> / <code>customers</code></span>
+              <span data-lang="de">Exakte Duplikate in <code>orders</code> / <code>customers</code></span>
+            </td>
+            <td><span data-lang="uk">140 / 25</span><span data-lang="en">140 / 25</span><span data-lang="de">140 / 25</span></td>
+            <td>
+              <span data-lang="uk"><code>ROW_NUMBER() OVER (PARTITION BY id) = 1</code></span>
+              <span data-lang="en"><code>ROW_NUMBER() OVER (PARTITION BY id) = 1</code></span>
+              <span data-lang="de"><code>ROW_NUMBER() OVER (PARTITION BY id) = 1</code></span>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <span data-lang="uk">Різний регістр у <code>payment_method</code> (16→4) та <code>city</code> (18→5)</span>
+              <span data-lang="en">Casing variants in <code>payment_method</code> (16→4) &amp; <code>city</code> (18→5)</span>
+              <span data-lang="de">Groß-/Kleinschreibung in <code>payment_method</code> (16→4) &amp; <code>city</code> (18→5)</span>
+            </td>
+            <td><span data-lang="uk">600 / 212</span><span data-lang="en">600 / 212</span><span data-lang="de">600 / 212</span></td>
+            <td>
+              <span data-lang="uk"><code>LOWER(TRIM())</code> + таблиця мапінгу міст</span>
+              <span data-lang="en"><code>LOWER(TRIM())</code> + city mapping table</span>
+              <span data-lang="de"><code>LOWER(TRIM())</code> + Stadt-Mapping-Tabelle</span>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <span data-lang="uk">Неможливі значення (відстань 0 або &gt;50 км, час &lt;0 або &gt;300 хв)</span>
+              <span data-lang="en">Impossible values (distance 0 or &gt;50 km, time &lt;0 or &gt;300 min)</span>
+              <span data-lang="de">Unplausible Werte (Distanz 0 oder &gt;50 km, Zeit &lt;0 oder &gt;300 Min.)</span>
+            </td>
+            <td>39</td>
+            <td>
+              <span data-lang="uk">Видалено, щоб не спотворювати середній час (37,5 хв)</span>
+              <span data-lang="en">Removed to avoid skewing average delivery time (37.5 min)</span>
+              <span data-lang="de">Entfernt, um Durchschnittszeit (37,5 Min.) nicht zu verzerren</span>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <span data-lang="uk">Від'ємна знижка (6) та вік &lt;16 або &gt;90 (6)</span>
+              <span data-lang="en">Negative discount (6) and age &lt;16 or &gt;90 (6)</span>
+              <span data-lang="de">Negativer Rabatt (6) und Alter &lt;16 oder &gt;90 (6)</span>
+            </td>
+            <td>12</td>
+            <td>
+              <span data-lang="uk"><code>ABS(discount_uah)</code>; некоректний вік → <code>NULL</code></span>
+              <span data-lang="en"><code>ABS(discount_uah)</code>; invalid age → <code>NULL</code></span>
+              <span data-lang="de"><code>ABS(discount_uah)</code>; ungültiges Alter → <code>NULL</code></span>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <span data-lang="uk">Відсутня погода за 12 місто-днів (163 замовлення)</span>
+              <span data-lang="en">Missing weather for 12 city-days (163 orders)</span>
+              <span data-lang="de">Fehlendes Wetter für 12 Stadt-Tage (163 Bestellungen)</span>
+            </td>
+            <td>163</td>
+            <td>
+              <span data-lang="uk">Збережено через <code>LEFT JOIN</code> (без втрати замовлень)</span>
+              <span data-lang="en">Preserved via <code>LEFT JOIN</code> (zero order loss)</span>
+              <span data-lang="de">Erhalten via <code>LEFT JOIN</code> (kein Bestellverlust)</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="slide-footer">
+      <span>
+        <span class="brand-mark">ЇжаПоруч</span> •
+        <span data-lang="uk">Якість даних • Google Sheets + SQL + Tableau + Python</span>
+        <span data-lang="en">Data Quality • Google Sheets + SQL + Tableau + Python</span>
+        <span data-lang="de">Datenqualität • Google Sheets + SQL + Tableau + Python</span>
+      </span>
+      <span>3 / 12</span>
+    </div>
+    <div class="progress-bar" style="width: 25.00%;"></div>
+  </section>
+
+  <!-- SLIDE 4: INTERACTIVE DASHBOARD + PIVOT TABLE (КП1-КП2) -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-tag">03 • <span data-lang="uk">Дашборд та Pivot Tables (КП1–КП2)</span><span data-lang="en">Interactive Dashboard & Pivot Tables (KQ1–KQ2)</span><span data-lang="de">Interaktives Dashboard & Pivot-Tabellen (KQ1–KQ2)</span></div>
+        <div class="slide-title">
+          <span data-lang="uk">Зростання замовлень на 61% та зведена аналітика по містах і кухнях</span>
+          <span data-lang="en">+61% Order Growth & Interactive City/Cuisine Pivot Breakdown</span>
+          <span data-lang="de">+61% Bestellwachstum & Interaktive Stadt-/Küchen-Pivot-Analyse</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="action-chip" onclick="openModal('sql_kq1')"><span data-lang="uk">SQL КП1–КП2</span><span data-lang="en">SQL KQ1–KQ2</span><span data-lang="de">SQL KQ1–KQ2</span></button>
+        <a class="action-chip outline" href="https://public.tableau.com/views/tableaufinal_project/Story1?:language=en-US&:sid=&:redirect=auth&:display_count=n&:origin=viz_share_link" target="_blank">Tableau ↗</a>
+      </div>
+    </div>
+    <div class="content-body">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab('s4', 's4_dash', this)">
+          📊 <span data-lang="uk">Інтерактивний дашборд (Міста та Сезонність)</span><span data-lang="en">Interactive Dashboard (Cities & Seasonality)</span><span data-lang="de">Interaktives Dashboard (Städte & Saisonalität)</span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('s4', 's4_pivot', this)">
+          📑 <span data-lang="uk">Pivot Table: Година × День тижня та Кухні</span><span data-lang="en">Pivot Table: Hour × Weekday & Cuisines</span><span data-lang="de">Pivot-Tabelle: Stunde × Wochentag & Küchen</span>
+        </button>
+      </div>
+
+      <div id="s4_dash" class="tab-panel active">
+        <div class="grid-2">
+          <div class="chart-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <strong style="font-size:14px; color:var(--secondary);">
+                <span data-lang="uk">Фільтр метрики по містах:</span>
+                <span data-lang="en">City metric filter:</span>
+                <span data-lang="de">Metrikfilter nach Städten:</span>
+              </strong>
+              <select id="cityMetricSelect" onchange="renderCityChart()" style="padding:5px 10px; border-radius:6px; border:1px solid var(--border); font-weight:600; font-size:12.5px;">
+                <option value="rev" data-opt-uk="Частка доходу сервісу (%)" data-opt-en="Platform Revenue Share (%)" data-opt-de="Plattform-Umsatzanteil (%)">Частка доходу сервісу (%)</option>
+                <option value="late" data-opt-uk="Частка запізнень (%)" data-opt-en="Late Delivery Rate (%)" data-opt-de="Verspätungsquote (%)">Частка запізнень (%)</option>
+                <option value="ontime" data-opt-uk="Вчасна доставка (%)" data-opt-en="On-Time Delivery (%)" data-opt-de="Pünktliche Lieferung (%)">Вчасна доставка (%)</option>
+              </select>
+            </div>
+            <div id="cityChartContainer" class="bar-group"></div>
+            <div class="callout" style="margin-top:10px;">
+              <span data-lang="uk"><strong>КП2:</strong> Київ генерує <strong>40,9%</strong> доходу (37,6% ресторанів), але має найвищі запізнення (<strong>33,1%</strong>). Піца й суші разом дають ≈ <strong>45% GMV</strong>; 103 зі 186 ресторанів формують <strong>80% GMV</strong>.</span>
+              <span data-lang="en"><strong>KQ2:</strong> Kyiv drives <strong>40.9%</strong> of revenue (37.6% of restaurants) yet has the highest late rate (<strong>33.1%</strong>). Pizza &amp; sushi account for ≈ <strong>45% of GMV</strong>; 103 of 186 restaurants generate <strong>80% of GMV</strong>.</span>
+              <span data-lang="de"><strong>KQ2:</strong> Kyjiw erzielt <strong>40,9%</strong> des Umsatzes (37,6% der Restaurants), hat aber die höchste Verspätungsquote (<strong>33,1%</strong>). Pizza &amp; Sushi liefern ≈ <strong>45% des GMV</strong>; 103 von 186 Restaurants erzeugen <strong>80% des GMV</strong>.</span>
+            </div>
+          </div>
+
+          <div class="chart-box">
+            <strong style="font-size:14px; color:var(--secondary); display:block; margin-bottom:8px;">
+              <span data-lang="uk">Динаміка замовлень та GMV (2024 → 2025)</span>
+              <span data-lang="en">Order &amp; GMV Trend (2024 → 2025)</span>
+              <span data-lang="de">Bestell- &amp; GMV-Entwicklung (2024 → 2025)</span>
+            </strong>
+            <svg viewBox="0 0 460 190" width="100%" height="180">
+              <line x1="40" y1="155" x2="440" y2="155" stroke="#CCC" stroke-width="1.5"/>
+              <line x1="40" y1="20" x2="40" y2="155" stroke="#CCC" stroke-width="1.5"/>
+              <rect x="65" y="92" width="38" height="63" rx="4" fill="#2D6A4F"/>
+              <text x="84" y="86" text-anchor="middle" font-size="11" font-weight="700" fill="#1E3A2F">20 172</text>
+              <text x="84" y="172" text-anchor="middle" font-size="11" fill="#5C6660"><tspan data-lang="uk">Замовл. 2024</tspan><tspan data-lang="en">Orders 2024</tspan><span data-lang="de">Bestell. 2024</span></text>
+
+              <rect x="115" y="52" width="38" height="103" rx="4" fill="#E06624"/>
+              <text x="134" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="#B84D14">32 483 (+61%)</text>
+              <text x="134" y="172" text-anchor="middle" font-size="11" fill="#5C6660"><tspan data-lang="uk">Замовл. 2025</tspan><tspan data-lang="en">Orders 2025</tspan><span data-lang="de">Bestell. 2025</span></text>
+
+              <rect x="220" y="92" width="38" height="63" rx="4" fill="#2D6A4F"/>
+              <text x="239" y="86" text-anchor="middle" font-size="11" font-weight="700" fill="#1E3A2F">12,1M ₴</text>
+              <text x="239" y="172" text-anchor="middle" font-size="11" fill="#5C6660">GMV 2024</text>
+
+              <rect x="270" y="52" width="38" height="103" rx="4" fill="#E06624"/>
+              <text x="289" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="#B84D14">19,5M ₴ (+61%)</text>
+              <text x="289" y="172" text-anchor="middle" font-size="11" fill="#5C6660">GMV 2025</text>
+
+              <rect x="365" y="75" width="48" height="80" rx="4" fill="#1E3A2F"/>
+              <text x="389" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#1E3A2F">≈ 600 ₴</text>
+              <text x="389" y="172" text-anchor="middle" font-size="11" fill="#5C6660"><tspan data-lang="uk">Сер. чек</tspan><tspan data-lang="en">Avg Order</tspan><span data-lang="de">Ø Warenkorb</span></text>
+            </svg>
+            <ul class="clean-list" style="margin-top:6px;">
+              <li>
+                <span data-lang="uk"><strong>Сезонність:</strong> літній спад у червні–липні, абсолютний пік замовлень у грудні.</span>
+                <span data-lang="en"><strong>Seasonality:</strong> summer dip in June–July, peak order volume in December.</span>
+                <span data-lang="de"><strong>Saisonalität:</strong> Sommerdelle im Juni–Juli, absoluter Bestellpeak im Dezember.</span>
+              </li>
+              <li>
+                <span data-lang="uk"><strong>Масштабування:</strong> зростання забезпечене кількістю замовлень при незмінному середньому чеку.</span>
+                <span data-lang="en"><strong>Scaling:</strong> growth driven by order volume while average order value stays flat.</span>
+                <span data-lang="de"><strong>Skalierung:</strong> Wachstum durch Bestellmenge bei konstantem durchschnittlichem Warenkorb.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div id="s4_pivot" class="tab-panel">
+        <div class="grid-2">
+          <div class="card">
+            <h3>
+              <span data-lang="uk">Pivot Table 1: Кухні та Промокоди (Google Sheets / SQL)</span>
+              <span data-lang="en">Pivot Table 1: Cuisines &amp; Promo Codes (Google Sheets / SQL)</span>
+              <span data-lang="de">Pivot-Tabelle 1: Küchen &amp; Gutscheincodes (Google Sheets / SQL)</span>
+            </h3>
+            <table>
+              <thead>
+                <tr>
+                  <th><span data-lang="uk">Категорія (Pivot Row)</span><span data-lang="en">Category (Pivot Row)</span><span data-lang="de">Kategorie (Pivot-Zeile)</span></th>
+                  <th><span data-lang="uk">Замовлення</span><span data-lang="en">Orders</span><span data-lang="de">Bestellungen</span></th>
+                  <th><span data-lang="uk">Сер. чек / їжа</span><span data-lang="en">Avg Order / Food</span><span data-lang="de">Ø Warenkorb / Essen</span></th>
+                  <th><span data-lang="uk">Дохід сервісу / Знижки</span><span data-lang="en">Platform Rev / Discounts</span><span data-lang="de">Plattformumsatz / Rabatte</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="success-row">
+                  <td><span data-lang="uk">Кухня: Піца (Pizza)</span><span data-lang="en">Cuisine: Pizza</span><span data-lang="de">Küche: Pizza</span></td>
+                  <td><span data-lang="uk">Топ-1 обсяг</span><span data-lang="en">#1 volume</span><span data-lang="de">Platz 1 Menge</span></td>
+                  <td><span data-lang="uk">609 ₴ (сер. чек)</span><span data-lang="en">609 ₴ (avg total)</span><span data-lang="de">609 ₴ (Ø Gesamt)</span></td>
+                  <td><span data-lang="uk">1 503 062 ₴ (дохід платф.)</span><span data-lang="en">1,503,062 ₴ (platform rev)</span><span data-lang="de">1.503.062 ₴ (Plattformums.)</span></td>
+                </tr>
+                <tr class="success-row">
+                  <td><span data-lang="uk">Кухня: Суші (Sushi)</span><span data-lang="en">Cuisine: Sushi</span><span data-lang="de">Küche: Sushi</span></td>
+                  <td><span data-lang="uk">Топ-2 обсяг</span><span data-lang="en">#2 volume</span><span data-lang="de">Platz 2 Menge</span></td>
+                  <td><span data-lang="uk">807 ₴ (сер. чек)</span><span data-lang="en">807 ₴ (avg total)</span><span data-lang="de">807 ₴ (Ø Gesamt)</span></td>
+                  <td><span data-lang="uk">1 501 637 ₴ (дохід платф.)</span><span data-lang="en">1,501,637 ₴ (platform rev)</span><span data-lang="de">1.501.637 ₴ (Plattformums.)</span></td>
+                </tr>
+                <tr>
+                  <td>Promo: WELCOME20</td>
+                  <td>3 472</td>
+                  <td><span data-lang="uk">597 ₴ (сума страв)</span><span data-lang="en">597 ₴ (subtotal)</span><span data-lang="de">597 ₴ (Zwischensumme)</span></td>
+                  <td><span data-lang="uk">355 840 ₴ (знижки) • 41 ₴/зам.</span><span data-lang="en">355,840 ₴ (discounts) • 41 ₴/ord.</span><span data-lang="de">355.840 ₴ (Rabatte) • 41 ₴/Best.</span></td>
+                </tr>
+                <tr>
+                  <td>Promo: FRIDAY15</td>
+                  <td>2 352</td>
+                  <td><span data-lang="uk">624 ₴ (+5,6% пт)</span><span data-lang="en">624 ₴ (+5.6% Fri)</span><span data-lang="de">624 ₴ (+5,6% Fr)</span></td>
+                  <td><span data-lang="uk">220 039 ₴ (знижки) • 53 ₴/зам.</span><span data-lang="en">220,039 ₴ (discounts) • 53 ₴/ord.</span><span data-lang="de">220.039 ₴ (Rabatte) • 53 ₴/Best.</span></td>
+                </tr>
+                <tr>
+                  <td><span data-lang="uk">Без промокоду (80,1%)</span><span data-lang="en">No promo code (80.1%)</span><span data-lang="de">Ohne Gutscheincode (80,1%)</span></td>
+                  <td>42 176</td>
+                  <td><span data-lang="uk">Базовий чек</span><span data-lang="en">Baseline AOV</span><span data-lang="de">Basis-Warenkorb</span></td>
+                  <td><span data-lang="uk">140 ₴ доходу сервісу / зам.</span><span data-lang="en">140 ₴ platform rev / order</span><span data-lang="de">140 ₴ Plattformums. / Best.</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3>
+              <span data-lang="uk">Pivot Table 2: Теплова карта попиту (Година × День тижня)</span>
+              <span data-lang="en">Pivot Table 2: Demand Heatmap (Hour × Weekday)</span>
+              <span data-lang="de">Pivot-Tabelle 2: Nachfrage-Heatmap (Stunde × Wochentag)</span>
+            </h3>
+            <table>
+              <thead>
+                <tr>
+                  <th><span data-lang="uk">Період доби</span><span data-lang="en">Time of Day</span><span data-lang="de">Tageszeit</span></th>
+                  <th><span data-lang="uk">Пн–Чт</span><span data-lang="en">Mon–Thu</span><span data-lang="de">Mo–Do</span></th>
+                  <th><span data-lang="uk">П'ятниця</span><span data-lang="en">Friday</span><span data-lang="de">Freitag</span></th>
+                  <th><span data-lang="uk">Сб–Нд</span><span data-lang="en">Sat–Sun</span><span data-lang="de">Sa–So</span></th>
+                  <th><span data-lang="uk">Частка вчасно</span><span data-lang="en">On-Time Share</span><span data-lang="de">Pünktlichkeitsquote</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span data-lang="uk">Ранок (09–11)</span><span data-lang="en">Morning (09–11)</span><span data-lang="de">Morgen (09–11)</span></td>
+                  <td class="heat-cell" style="background:#EAF2EE;"><span data-lang="uk">Низький</span><span data-lang="en">Low</span><span data-lang="de">Niedrig</span></td>
+                  <td class="heat-cell" style="background:#EAF2EE;"><span data-lang="uk">Низький</span><span data-lang="en">Low</span><span data-lang="de">Niedrig</span></td>
+                  <td class="heat-cell" style="background:#D4E6DC;"><span data-lang="uk">Помірний</span><span data-lang="en">Moderate</span><span data-lang="de">Moderat</span></td>
+                  <td><strong>≈ 80%</strong></td>
+                </tr>
+                <tr class="highlight-row">
+                  <td><span data-lang="uk">Обідній пік (12–13)</span><span data-lang="en">Lunch Peak (12–13)</span><span data-lang="de">Mittagspeak (12–13)</span></td>
+                  <td class="heat-cell" style="background:#FAD7A0;"><span data-lang="uk">Високий</span><span data-lang="en">High</span><span data-lang="de">Hoch</span></td>
+                  <td class="heat-cell" style="background:#F5B041;"><span data-lang="uk">Пік</span><span data-lang="en">Peak</span><span data-lang="de">Peak</span></td>
+                  <td class="heat-cell" style="background:#FAD7A0;"><span data-lang="uk">Високий</span><span data-lang="en">High</span><span data-lang="de">Hoch</span></td>
+                  <td><strong>≈ 61%</strong></td>
+                </tr>
+                <tr>
+                  <td><span data-lang="uk">День (14–17)</span><span data-lang="en">Afternoon (14–17)</span><span data-lang="de">Nachmittag (14–17)</span></td>
+                  <td class="heat-cell" style="background:#D4E6DC;"><span data-lang="uk">Помірний</span><span data-lang="en">Moderate</span><span data-lang="de">Moderat</span></td>
+                  <td class="heat-cell" style="background:#FAD7A0;"><span data-lang="uk">Високий</span><span data-lang="en">High</span><span data-lang="de">Hoch</span></td>
+                  <td class="heat-cell" style="background:#FAD7A0;"><span data-lang="uk">Високий</span><span data-lang="en">High</span><span data-lang="de">Hoch</span></td>
+                  <td><strong>≈ 79%</strong></td>
+                </tr>
+                <tr class="highlight-row">
+                  <td><span data-lang="uk">Вечірній пік (18–20)</span><span data-lang="en">Dinner Peak (18–20)</span><span data-lang="de">Abendpeak (18–20)</span></td>
+                  <td class="heat-cell" style="background:#F5B041;"><span data-lang="uk">Пік</span><span data-lang="en">Peak</span><span data-lang="de">Peak</span></td>
+                  <td class="heat-cell" style="background:#E06624; color:#fff;"><span data-lang="uk">Макс. пік</span><span data-lang="en">Max Peak</span><span data-lang="de">Max. Peak</span></td>
+                  <td class="heat-cell" style="background:#E06624; color:#fff;"><span data-lang="uk">Макс. пік</span><span data-lang="en">Max Peak</span><span data-lang="de">Max. Peak</span></td>
+                  <td><strong>≈ 61%</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>
+        <span class="brand-mark">ЇжаПоруч</span> •
+        <span data-lang="uk">КП1–КП2 • Google Sheets + SQL + Tableau + Python</span>
+        <span data-lang="en">KQ1–KQ2 • Google Sheets + SQL + Tableau + Python</span>
+        <span data-lang="de">KQ1–KQ2 • Google Sheets + SQL + Tableau + Python</span>
+      </span>
+      <span>4 / 12</span>
+    </div>
+    <div class="progress-bar" style="width: 33.33%;"></div>
+  </section>
+
+  <!-- SLIDE 5: INTERACTIVE DASHBOARD DELIVERY & WEATHER (КП3-КП4) -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-tag">04 • <span data-lang="uk">Операційна аналітика (КП3–КП4)</span><span data-lang="en">Delivery & Weather Operations (KQ3–KQ4)</span><span data-lang="de">Liefer- & Wetteranalyse (KQ3–KQ4)</span></div>
+        <div class="slide-title">
+          <span data-lang="uk">Інтерактивний симулятор затримок: Погода × Транспорт та вплив на рейтинг</span>
+          <span data-lang="en">Interactive Delay Explorer: Weather × Vehicle & Rating Impact</span>
+          <span data-lang="de">Interaktiver Verzögerungs-Explorer: Wetter × Fahrzeug & Bewertungen</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="action-chip" onclick="openModal('py_eda')"><span data-lang="uk">Тести Python SciPy</span><span data-lang="en">Python SciPy Tests</span><span data-lang="de">Python SciPy Tests</span></button>
+        <button class="action-chip outline" onclick="openModal('sql_kq3')"><span data-lang="uk">SQL КП3–КП4</span><span data-lang="en">SQL KQ3–KQ4</span><span data-lang="de">SQL KQ3–KQ4</span></button>
+      </div>
+    </div>
+    <div class="content-body">
+      <div class="grid-2">
+        <div class="chart-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong style="font-size:14px; color:var(--secondary);">
+              <span data-lang="uk">Обери погодні умови:</span>
+              <span data-lang="en">Select weather conditions:</span>
+              <span data-lang="de">Wetterbedingungen wählen:</span>
+            </strong>
+            <div style="display:flex; gap:6px;">
+              <button class="tab-btn active" id="w_clear" onclick="updateWeatherChart('clear', this)">☀️ <span data-lang="uk">Ясно</span><span data-lang="en">Clear</span><span data-lang="de">Klar</span></button>
+              <button class="tab-btn" id="w_snow" onclick="updateWeatherChart('snow', this)">❄️ <span data-lang="uk">Сніг</span><span data-lang="en">Snow</span><span data-lang="de">Schnee</span></button>
+            </div>
+          </div>
+          <div id="weatherChartContainer" class="bar-group"></div>
+          <div class="callout" style="margin-top:12px;">
+            <span data-lang="uk"><strong>Ефект взаємодії:</strong> у сніг авто втрачає лише +3,2 хв (35,6 → 38,8 хв), тоді як велокур'єр +9,4 хв (39,3 → 48,7 хв; <strong>71,8% запізнень</strong>).</span>
+            <span data-lang="en"><strong>Interaction effect:</strong> in snow, cars lose only +3.2 min (35.6 → 38.8 min), whereas bikes lose +9.4 min (39.3 → 48.7 min; <strong>71.8% late</strong>).</span>
+            <span data-lang="de"><strong>Interaktionseffekt:</strong> bei Schnee verlieren Autos nur +3,2 Min. (35,6 → 38,8 Min.), Fahrräder dagegen +9,4 Min. (39,3 → 48,7 Min.; <strong>71,8% verspätet</strong>).</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>
+            <span data-lang="uk">Статистично значущі наслідки запізнень (p &lt; 0,001)</span>
+            <span data-lang="en">Statistically Significant Delay Impacts (p &lt; 0.001)</span>
+            <span data-lang="de">Statistisch signifikante Verspätungsfolgen (p &lt; 0,001)</span>
+          </h3>
+          <table>
+            <thead>
+              <tr>
+                <th><span data-lang="uk">Сегмент / Фактор</span><span data-lang="en">Segment / Factor</span><span data-lang="de">Segment / Faktor</span></th>
+                <th><span data-lang="uk">Показник</span><span data-lang="en">Metric</span><span data-lang="de">Kennzahl</span></th>
+                <th><span data-lang="uk">Ефект для бізнесу</span><span data-lang="en">Business Impact</span><span data-lang="de">Geschäftseffekt</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="success-row">
+                <td><span data-lang="uk">Доставка вчасно (71,1%)</span><span data-lang="en">On-time delivery (71.1%)</span><span data-lang="de">Pünktliche Lieferung (71,1%)</span></td>
+                <td><span data-lang="uk">Оцінка <strong>4,51</strong></span><span data-lang="en">Rating <strong>4.51</strong></span><span data-lang="de">Bewertung <strong>4,51</strong></span></td>
+                <td><span data-lang="uk">Базовий рівень лояльності</span><span data-lang="en">Baseline loyalty level</span><span data-lang="de">Basis-Loyalitätsniveau</span></td>
+              </tr>
+              <tr>
+                <td><span data-lang="uk">Запізнення (загалом 28,9%)</span><span data-lang="en">Late deliveries (28.9% overall)</span><span data-lang="de">Verspätungen (gesamt 28,9%)</span></td>
+                <td><span data-lang="uk">Оцінка <strong>3,35</strong></span><span data-lang="en">Rating <strong>3.35</strong></span><span data-lang="de">Bewertung <strong>3,35</strong></span></td>
+                <td><span data-lang="uk">Падіння на −1,16 бала (Mann-Whitney p &lt; 0,001)</span><span data-lang="en">Drop of −1.16 pts (Mann-Whitney p &lt; 0.001)</span><span data-lang="de">Rückgang um −1,16 Punkte (Mann-Whitney p &lt; 0,001)</span></td>
+              </tr>
+              <tr class="highlight-row">
+                <td><span data-lang="uk">Запізнення &gt; 20 хв</span><span data-lang="en">Delay &gt; 20 min</span><span data-lang="de">Verspätung &gt; 20 Min.</span></td>
+                <td><span data-lang="uk">Оцінка <strong>2,56</strong></span><span data-lang="en">Rating <strong>2.56</strong></span><span data-lang="de">Bewertung <strong>2,56</strong></span></td>
+                <td><span data-lang="uk">Критичний ризик відтоку клієнта</span><span data-lang="en">Critical customer churn risk</span><span data-lang="de">Kritisches Kundenabwanderungsrisiko</span></td>
+              </tr>
+              <tr>
+                <td><span data-lang="uk">Досвід кур'єра: &lt;60 дн. vs &gt;180 дн.</span><span data-lang="en">Courier tenure: &lt;60d vs &gt;180d</span><span data-lang="de">Fahrerfahrung: &lt;60 T. vs &gt;180 T.</span></td>
+                <td>45,7% vs 25,3%</td>
+                <td><span data-lang="uk">Новачки запізнюються майже вдвічі частіше</span><span data-lang="en">Rookies are late nearly twice as often</span><span data-lang="de">Neue Fahrer verspäten sich fast doppelt so oft</span></td>
+              </tr>
+              <tr>
+                <td><span data-lang="uk">Скасування: ясна погода → сніг</span><span data-lang="en">Cancellations: clear → snow</span><span data-lang="de">Stornierungen: klar → Schnee</span></td>
+                <td>3,96% → 6,50%</td>
+                <td><span data-lang="uk">χ²-тест: значуще зростання скасувань (+64%)</span><span data-lang="en">χ² test: significant cancellation surge (+64%)</span><span data-lang="de">χ²-Test: signifikanter Stornoanstieg (+64%)</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>
+        <span class="brand-mark">ЇжаПоруч</span> •
+        <span data-lang="uk">КП3–КП4 • Google Sheets + SQL + Tableau + Python</span>
+        <span data-lang="en">KQ3–KQ4 • Google Sheets + SQL + Tableau + Python</span>
+        <span data-lang="de">KQ3–KQ4 • Google Sheets + SQL + Tableau + Python</span>
+      </span>
+      <span>5 / 12</span>
+    </div>
+    <div class="progress-bar" style="width: 41.66%;"></div>
+  </section>
+
+  <!-- SLIDE 6: MARKETING & PROMOS (КП5-КП6) -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-tag">05 • <span data-lang="uk">Маркетинг та промокоди (КП5–КП6)</span><span data-lang="en">Marketing ROI & Promo Codes (KQ5–KQ6)</span><span data-lang="de">Marketing-ROI & Gutscheincodes (KQ5–KQ6)</span></div>
+        <div class="slide-title">
+          <span data-lang="uk">Referral окупається у 15,5×, тоді як TikTok та агресивні промо знижують маржу</span>
+          <span data-lang="en">Referral Delivers 15.5× ROI While TikTok & Heavy Promos Erode Margin</span>
+          <span data-lang="de">Referral erzielt 15,5× ROI, während TikTok & Rabatte die Marge drücken</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="action-chip" onclick="openModal('sql_kq5')"><span data-lang="uk">SQL КП5–КП6</span><span data-lang="en">SQL KQ5–KQ6</span><span data-lang="de">SQL KQ5–KQ6</span></button>
+      </div>
+    </div>
+    <div class="content-body">
+      <div class="grid-2">
+        <div class="card">
+          <h3>
+            <span data-lang="uk">Окупність каналів залучення (CAC vs LTV-дохід)</span>
+            <span data-lang="en">Acquisition Channel Payback (CAC vs LTV Revenue)</span>
+            <span data-lang="de">Rentabilität der Akquisekanäle (CAC vs. LTV-Umsatz)</span>
+          </h3>
+          <table>
+            <thead>
+              <tr>
+                <th><span data-lang="uk">Канал залучення</span><span data-lang="en">Acquisition Channel</span><span data-lang="de">Akquisekanal</span></th>
+                <th>CAC</th>
+                <th><span data-lang="uk">Дохід сервісу / клієнт</span><span data-lang="en">Platform Rev / Customer</span><span data-lang="de">Plattformumsatz / Kunde</span></th>
+                <th><span data-lang="uk">Окупність (Payback)</span><span data-lang="en">Payback Ratio</span><span data-lang="de">Amortisation (Payback)</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="success-row">
+                <td>Referral</td>
+                <td>100 ₴</td>
+                <td>1 551 ₴</td>
+                <td><span class="pill good"><span data-lang="uk">15,5× (Масштабувати)</span><span data-lang="en">15.5× (Scale Up)</span><span data-lang="de">15,5× (Skalieren)</span></span></td>
+              </tr>
+              <tr>
+                <td>Organic / Search / Social</td>
+                <td><span data-lang="uk">Помірний</span><span data-lang="en">Moderate</span><span data-lang="de">Moderat</span></td>
+                <td><span data-lang="uk">Окупний</span><span data-lang="en">Profitable</span><span data-lang="de">Rentabel</span></td>
+                <td><span class="pill neutral">&gt; 1,0×</span></td>
+              </tr>
+              <tr class="highlight-row">
+                <td>TikTok</td>
+                <td>414 ₴</td>
+                <td>365 ₴</td>
+                <td><span class="pill bad"><span data-lang="uk">0,88× (Не окупається)</span><span data-lang="en">0.88× (Unprofitable)</span><span data-lang="de">0,88× (Unrentabel)</span></span></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="callout green" style="margin-top:10px;">
+            <span data-lang="uk"><strong>Програма лояльності:</strong> учасники замовляють частіше (<strong>10,3</strong> проти <strong>7,9</strong> замовлення на клієнта), проте це спостережна кореляція.</span>
+            <span data-lang="en"><strong>Loyalty program:</strong> members order more frequently (<strong>10.3</strong> vs. <strong>7.9</strong> orders per customer), though this is an observational correlation.</span>
+            <span data-lang="de"><strong>Treueprogramm:</strong> Mitglieder bestellen häufiger (<strong>10,3</strong> vs. <strong>7,9</strong> Bestellungen pro Kunde), dies ist jedoch eine Beobachtungskorrelation.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>
+            <span data-lang="uk">Вплив промокодів на дохід з одного замовлення</span>
+            <span data-lang="en">Impact of Promo Codes on Platform Revenue per Order</span>
+            <span data-lang="de">Einfluss von Gutscheincodes auf den Umsatz pro Bestellung</span>
+          </h3>
+          <div class="bar-group">
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span><span data-lang="uk">Без промокоду (80,1% замовлень)</span><span data-lang="en">No promo code (80.1% of orders)</span><span data-lang="de">Ohne Gutschein (80,1% der Best.)</span></span>
+                <span><span data-lang="uk">140 ₴ / замовлення</span><span data-lang="en">140 ₴ / order</span><span data-lang="de">140 ₴ / Bestellung</span></span>
+              </div>
+              <div class="bar-track"><div class="bar-fill green" style="width: 100%;"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span><span data-lang="uk">Інші промокоди (верхня межа)</span><span data-lang="en">Other promos (upper bound)</span><span data-lang="de">Andere Gutscheine (Obergrenze)</span></span>
+                <span><span data-lang="uk">118 ₴ / замовлення</span><span data-lang="en">118 ₴ / order</span><span data-lang="de">118 ₴ / Bestellung</span></span>
+              </div>
+              <div class="bar-track"><div class="bar-fill secondary" style="width: 84%;"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span><span data-lang="uk">FRIDAY15 (+5,6% чек у п'ятницю, p=0.0002)</span><span data-lang="en">FRIDAY15 (+5.6% Fri AOV, p=0.0002)</span><span data-lang="de">FRIDAY15 (+5,6% Fr Warenkorb, p=0,0002)</span></span>
+                <span><span data-lang="uk">53 ₴ / замовлення</span><span data-lang="en">53 ₴ / order</span><span data-lang="de">53 ₴ / Bestellung</span></span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width: 38%;"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span><span data-lang="uk">WELCOME20 (3 472 замовлення)</span><span data-lang="en">WELCOME20 (3,472 orders)</span><span data-lang="de">WELCOME20 (3.472 Bestellungen)</span></span>
+                <span><span data-lang="uk">41 ₴ / замовлення</span><span data-lang="en">41 ₴ / order</span><span data-lang="de">41 ₴ / Bestellung</span></span>
+              </div>
+              <div class="bar-track"><div class="bar-fill danger" style="width: 29%;"></div></div>
+            </div>
+          </div>
+          <p style="font-size:13px; color:var(--muted); margin-top:8px;">
+            <span data-lang="uk">Замовлення з промокодами становлять <strong>19,9%</strong> кількості, але приносять лише <strong>≈ 11,5%</strong> загального доходу платформи.</span>
+            <span data-lang="en">Promo orders represent <strong>19.9%</strong> of volume but generate only <strong>≈ 11.5%</strong> of total platform revenue.</span>
+            <span data-lang="de">Bestellungen mit Gutscheinen machen <strong>19,9%</strong> der Menge aus, liefern aber nur <strong>≈ 11,5%</strong> des gesamten Plattformumsatzes.</span>
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>
+        <span class="brand-mark">ЇжаПоруч</span> •
+        <span data-lang="uk">КП5–КП6 • Google Sheets + SQL + Tableau + Python</span>
+        <span data-lang="en">KQ5–KQ6 • Google Sheets + SQL + Tableau + Python</span>
+        <span data-lang="de">KQ5–KQ6 • Google Sheets + SQL + Tableau + Python</span>
+      </span>
+      <span>6 / 12</span>
+    </div>
+    <div class="progress-bar" style="width: 50.00%;"></div>
+  </section>
+
+  <!-- SLIDE 7: A/B TEST CHECKOUT (КП7) -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-tag">06 • <span data-lang="uk">A/B-тест нового Checkout (КП7)</span><span data-lang="en">Checkout A/B Experiment (KQ7)</span><span data-lang="de">Checkout A/B-Experiment (KQ7)</span></div>
+        <div class="slide-title">
+          <span data-lang="uk">Конверсія зросла на +1,22 п.п. (p = 0,0008): рекомендуємо запуск з iOS</span>
+          <span data-lang="en">Conversion +1.22 pp (p = 0.0008): Roll Out Globally Starting with iOS</span>
+          <span data-lang="de">Conversion +1,22 Pp. (p = 0,0008): Rollout ab sofort, Start mit iOS</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="action-chip" onclick="openModal('py_ab')"><span data-lang="uk">Python A/B-тест</span><span data-lang="en">Python A/B Test</span><span data-lang="de">Python A/B-Test</span></button>
+      </div>
+    </div>
+    <div class="content-body">
+      <div class="grid-3">
+        <div class="kpi-card green">
+          <div class="kpi-label"><span data-lang="uk">Загальна конверсія</span><span data-lang="en">Overall Conversion</span><span data-lang="de">Gesamt-Conversion</span></div>
+          <div class="kpi-value"><span data-lang="uk">+1,22 п.п.</span><span data-lang="en">+1.22 pp</span><span data-lang="de">+1,22 Pp.</span></div>
+          <div class="kpi-sub">11,20% → 12,42% (p = 0,0008)</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-label"><span data-lang="uk">iOS (після поправки Бонферроні)</span><span data-lang="en">iOS (Bonferroni-adjusted)</span><span data-lang="de">iOS (Bonferroni-korrigiert)</span></div>
+          <div class="kpi-value"><span data-lang="uk">+2,02 п.п.</span><span data-lang="en">+2.02 pp</span><span data-lang="de">+2,02 Pp.</span></div>
+          <div class="kpi-sub"><span data-lang="uk">p = 0,0005 (найсильніший ефект)</span><span data-lang="en">p = 0.0005 (strongest lift)</span><span data-lang="de">p = 0,0005 (stärkster Effekt)</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><span data-lang="uk">Час оформлення / Сер. чек</span><span data-lang="en">Checkout Time / AOV</span><span data-lang="de">Checkout-Zeit / Ø Warenkorb</span></div>
+          <div class="kpi-value"><span data-lang="uk">83 → 70 с</span><span data-lang="en">83 → 70 s</span><span data-lang="de">83 → 70 s</span></div>
+          <div class="kpi-sub warn"><span data-lang="uk">AOV без змін (p = 0,40)</span><span data-lang="en">AOV unchanged (p = 0.40)</span><span data-lang="de">AOV unverändert (p = 0,40)</span></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>
+            <span data-lang="uk">Перевірка чистоти експерименту (6 176 клієнтів)</span>
+            <span data-lang="en">Experiment Integrity Audit (6,176 Customers)</span>
+            <span data-lang="de">Integritätsprüfung des Experiments (6.176 Kunden)</span>
+          </h3>
+          <ul class="clean-list">
+            <li>
+              <span data-lang="uk"><strong>Особливість рандомізації:</strong> спліт відбувався на рівні сесій, тому <strong>5 293 із 6 176</strong> клієнтів бачили обидва варіанти інтерфейсу.</span>
+              <span data-lang="en"><strong>Randomization nuance:</strong> split occurred at session level, so <strong>5,293 of 6,176</strong> customers saw both variants.</span>
+              <span data-lang="de"><strong>Randomisierung:</strong> Split erfolgte auf Session-Ebene, daher sahen <strong>5.293 von 6.176</strong> Kunden beide Varianten.</span>
+            </li>
+            <li>
+              <span data-lang="uk"><strong>Перевірка на рівні клієнтів (per-user):</strong> статистична значущість повністю підтвердилася (<strong>p = 0,0014</strong>).</span>
+              <span data-lang="en"><strong>Per-user check:</strong> statistical significance is fully confirmed at user level (<strong>p = 0.0014</strong>).</span>
+              <span data-lang="de"><strong>Kundenebene (Per-User):</strong> Statistische Signifikanz auf Nutzerebene klar bestätigt (<strong>p = 0,0014</strong>).</span>
+            </li>
+            <li>
+              <span data-lang="uk"><strong>Аналіз чистої когорти:</strong> на підвибірці клієнтів, які бачили лише один варіант, ефект також зберігся.</span>
+              <span data-lang="en"><strong>Single-variant cohort:</strong> lift remains consistent among customers exposed to only one variant.</span>
+              <span data-lang="de"><strong>Reine Kohorte:</strong> Effekt bleibt auch bei Kunden mit nur einer gesehenen Variante bestehen.</span>
+            </li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>
+            <span data-lang="uk">Порівняння метрик Control (A) vs Treatment (B)</span>
+            <span data-lang="en">Control (A) vs. Treatment (B) Metrics</span>
+            <span data-lang="de">Kennzahlenvergleich Control (A) vs. Treatment (B)</span>
+          </h3>
+          <table>
+            <thead>
+              <tr>
+                <th><span data-lang="uk">Метрика</span><span data-lang="en">Metric</span><span data-lang="de">Kennzahl</span></th>
+                <th><span data-lang="uk">Контроль (A)</span><span data-lang="en">Control (A)</span><span data-lang="de">Kontrolle (A)</span></th>
+                <th><span data-lang="uk">Тест (B)</span><span data-lang="en">Treatment (B)</span><span data-lang="de">Test (B)</span></th>
+                <th><span data-lang="uk">Стат. значущість</span><span data-lang="en">Significance</span><span data-lang="de">Stat. Signifikanz</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="success-row">
+                <td><span data-lang="uk">Конверсія сесій</span><span data-lang="en">Session conversion</span><span data-lang="de">Session-Conversion</span></td>
+                <td>11,20%</td>
+                <td>12,42%</td>
+                <td><span data-lang="uk">p = 0,0008 (Значущо)</span><span data-lang="en">p = 0.0008 (Significant)</span><span data-lang="de">p = 0,0008 (Signifikant)</span></td>
+              </tr>
+              <tr class="success-row">
+                <td><span data-lang="uk">Конверсія iOS</span><span data-lang="en">iOS conversion</span><span data-lang="de">iOS-Conversion</span></td>
+                <td><span data-lang="uk">База</span><span data-lang="en">Baseline</span><span data-lang="de">Basis</span></td>
+                <td><span data-lang="uk">+2,02 п.п.</span><span data-lang="en">+2.02 pp</span><span data-lang="de">+2,02 Pp.</span></td>
+                <td>p = 0,0005 (Bonferroni OK)</td>
+              </tr>
+              <tr>
+                <td><span data-lang="uk">Медіанний час checkout</span><span data-lang="en">Median checkout time</span><span data-lang="de">Median-Checkout-Zeit</span></td>
+                <td><span data-lang="uk">83 сек</span><span data-lang="en">83 sec</span><span data-lang="de">83 Sek.</span></td>
+                <td><span data-lang="uk">70 сек</span><span data-lang="en">70 sec</span><span data-lang="de">70 Sek.</span></td>
+                <td><span data-lang="uk">−15,7% швидше</span><span data-lang="en">−15.7% faster</span><span data-lang="de">−15,7% schneller</span></td>
+              </tr>
+              <tr>
+                <td><span data-lang="uk">Середній чек (AOV)</span><span data-lang="en">Average order value (AOV)</span><span data-lang="de">Ø Warenkorbwert (AOV)</span></td>
+                <td>≈ 600 ₴</td>
+                <td>≈ 600 ₴</td>
+                <td><span data-lang="uk">p = 0,40 (Без змін)</span><span data-lang="en">p = 0.40 (No change)</span><span data-lang="de">p = 0,40 (Unverändert)</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>
+        <span class="brand-mark">ЇжаПоруч</span> •
+        <span data-lang="uk">КП7 • Google Sheets + SQL + Tableau + Python</span>
+        <span data-lang="en">KQ7 • Google Sheets + SQL + Tableau + Python</span>
+        <span data-lang="de">KQ7 • Google Sheets + SQL + Tableau + Python</span>
+      </span>
+      <span>7 / 12</span>
+    </div>
+    <div class="progress-bar" style="width: 58.33%;"></div>
+  </section>
+
+  <!-- SLIDE 8: ML DELIVERY TIME MODELING (КП8) -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-tag">07 • <span data-lang="uk">ML-моделювання часу доставки (КП8)</span><span data-lang="en">ML Delivery Time Prediction (KQ8)</span><span data-lang="de">ML-Lieferzeitprognose (KQ8)</span></div>
+        <div class="slide-title">
+          <span data-lang="uk">Помилка прогнозу знижена майже вдвічі: MAE 8,53 → 4,58 хв (−46%)</span>
+          <span data-lang="en">Forecast Error Cut Nearly in Half: MAE 8.53 → 4.58 min (−46%)</span>
+          <span data-lang="de">Prognosefehler fast halbiert: MAE 8,53 → 4,58 Min. (−46%)</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="action-chip" onclick="openModal('py_ml')"><span data-lang="uk">Python ML-пайплайн</span><span data-lang="en">Python ML Pipeline</span><span data-lang="de">Python ML-Pipeline</span></button>
+      </div>
+    </div>
+    <div class="content-body">
+      <table>
+        <thead>
+          <tr>
+            <th><span data-lang="uk">Модель (train = 42 328, test = 10 327)</span><span data-lang="en">Model (train = 42,328, test = 10,327)</span><span data-lang="de">Modell (Train = 42.328, Test = 10.327)</span></th>
+            <th>MAE CV</th>
+            <th><span data-lang="uk">MAE test, хв</span><span data-lang="en">MAE test, min</span><span data-lang="de">MAE Test, Min.</span></th>
+            <th>RMSE test</th>
+            <th>R² test</th>
+            <th><span data-lang="uk">Інженерний висновок</span><span data-lang="en">Engineering Takeaway</span><span data-lang="de">Engineering-Fazit</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span data-lang="uk">Середнє з train (наївний baseline)</span><span data-lang="en">Train mean (naive baseline)</span><span data-lang="de">Train-Mittelwert (Naive Baseline)</span></td>
+            <td>—</td>
+            <td>8,94</td>
+            <td>11,70</td>
+            <td>0,00</td>
+            <td><span data-lang="uk">Базова точка відліку без ознак</span><span data-lang="en">Feature-free baseline anchor</span><span data-lang="de">Merkmalsfreie Basislinie</span></td>
+          </tr>
+          <tr>
+            <td><span data-lang="uk">Обіцянка застосунку (<code>promised_time_min</code>)</span><span data-lang="en">App estimate (<code>promised_time_min</code>)</span><span data-lang="de">App-Prognose (<code>promised_time_min</code>)</span></td>
+            <td>—</td>
+            <td>8,53</td>
+            <td>10,65</td>
+            <td>0,17</td>
+            <td><span data-lang="uk">Залежить лише від відстані; завищена (42 проти 37,5 хв)</span><span data-lang="en">Distance-only rule; inflated (42 vs. 37.5 min)</span><span data-lang="de">Nur distanzbasiert; zu hoch (42 vs. 37,5 Min.)</span></td>
+          </tr>
+          <tr class="success-row">
+            <td><span data-lang="uk">Лінійна регресія (Pipeline)</span><span data-lang="en">Linear Regression (Pipeline)</span><span data-lang="de">Lineare Regression (Pipeline)</span></td>
+            <td>4,64</td>
+            <td>4,58</td>
+            <td>5,92</td>
+            <td>0,74</td>
+            <td><span data-lang="uk">Найкращий баланс точності, швидкості та пояснюваності</span><span data-lang="en">Best balance of accuracy, speed &amp; interpretability</span><span data-lang="de">Beste Balance aus Genauigkeit, Tempo &amp; Erklärbarkeit</span></td>
+          </tr>
+          <tr>
+            <td>Ridge (L2) / LASSO (L1)</td>
+            <td>4,63</td>
+            <td>4,58</td>
+            <td>5,92</td>
+            <td>0,74</td>
+            <td><span data-lang="uk">Перенавчання немає (42 тис. рядків); LASSO обнулив вік і канал</span><span data-lang="en">No overfitting (42k rows); LASSO zeroed age &amp; channel</span><span data-lang="de">Kein Overfitting (42k Zeilen); LASSO nullte Alter &amp; Kanal</span></td>
+          </tr>
+          <tr>
+            <td><span data-lang="uk">Лінійна + <code>is_new_courier</code> (&lt;60 дн.)</span><span data-lang="en">Linear + <code>is_new_courier</code> (&lt;60d)</span><span data-lang="de">Linear + <code>is_new_courier</code> (&lt;60 T.)</span></td>
+            <td>—</td>
+            <td>4,50</td>
+            <td>—</td>
+            <td>—</td>
+            <td><span data-lang="uk">Фіксує нелінійний поріг адаптації новачків</span><span data-lang="en">Captures non-linear onboarding threshold</span><span data-lang="de">Erfasst nichtlineare Einarbeitungsschwelle</span></td>
+          </tr>
+          <tr class="highlight-row">
+            <td><span data-lang="uk">Експеримент з витоком (+ <code>prep_time_min</code>)</span><span data-lang="en">Leakage check (+ <code>prep_time_min</code>)</span><span data-lang="de">Leakage-Check (+ <code>prep_time_min</code>)</span></td>
+            <td>—</td>
+            <td>3,53</td>
+            <td>—</td>
+            <td>—</td>
+            <td><span data-lang="uk">Виключено як Data Leakage (невідомо до приготування)</span><span data-lang="en">Excluded as Data Leakage (unavailable pre-prep)</span><span data-lang="de">Als Data Leakage ausgeschlossen (vorher unbekannt)</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="grid-2">
+        <div class="callout green">
+          <span data-lang="uk"><strong>TimeSeriesSplit (5 фолдів) &amp; XGBoost:</strong> для XGBoost підібрано гіперпараметри через <code>RandomizedSearchCV</code> (<code>max_depth=3</code>, <code>n_estimators=600</code>, <code>lr=0.03</code>). Якщо перевага бустингу &lt; 0,05 хв, в продакшен іде інтерпретована лінійна модель.</span>
+          <span data-lang="en"><strong>TimeSeriesSplit (5 folds) &amp; XGBoost:</strong> tuned via <code>RandomizedSearchCV</code> (<code>max_depth=3</code>, <code>n_estimators=600</code>, <code>lr=0.03</code>). If boosting gain is &lt; 0.05 min, deploy the interpretable linear model.</span>
+          <span data-lang="de"><strong>TimeSeriesSplit (5 Folds) &amp; XGBoost:</strong> Tuning via <code>RandomizedSearchCV</code> (<code>max_depth=3</code>, <code>n_estimators=600</code>, <code>lr=0.03</code>). Bei &lt; 0,05 Min. Gewinn geht das lineare Modell in Produktion.</span>
+        </div>
+        <div class="callout">
+          <span data-lang="uk"><strong>Чистий Scikit-Learn Pipeline:</strong> масштабування, one-hot encoding та імп'ютація пропусків (погода 156, вік 2 690) інкапсульовані всередині <code>Pipeline</code> без витоку даних із <code>test</code>.</span>
+          <span data-lang="en"><strong>Clean Scikit-Learn Pipeline:</strong> scaling, one-hot encoding, and missing imputation (weather 156, age 2,690) are encapsulated inside <code>Pipeline</code> with zero leakage from <code>test</code>.</span>
+          <span data-lang="de"><strong>Saubere Scikit-Learn-Pipeline:</strong> Skalierung, One-Hot-Encoding und Imputation (Wetter 156, Alter 2.690) liegen gekapselt in der <code>Pipeline</code> ohne Leakage aus <code>test</code>.</span>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>
+        <span class="brand-mark">ЇжаПоруч</span> •
+        <span data-lang="uk">КП8 • Google Sheets + SQL + Tableau + Python</span>
+        <span data-lang="en">KQ8 • Google Sheets + SQL + Tableau + Python</span>
+        <span data-lang="de">KQ8 • Google Sheets + SQL + Tableau + Python</span>
+      </span>
+      <span>8 / 12</span>
+    </div>
+    <div class="progress-bar" style="width: 66.66%;"></div>
+  </section>
+
+  <!-- SLIDE 9: CODE SHOWCASE (SQL & PYTHON SNIPPETS) -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-tag">08 • <span data-lang="uk">Приклади коду: SQL та Python</span><span data-lang="en">Code Showcase: SQL & Python</span><span data-lang="de">Code-Beispiele: SQL & Python</span></div>
+        <div class="slide-title">
+          <span data-lang="uk">Ключові запити BigQuery SQL та ML-пайплайн у Python</span>
+          <span data-lang="en">Production BigQuery SQL Queries & Scikit-Learn / XGBoost Pipeline</span>
+          <span data-lang="de">Produktive BigQuery-SQL-Abfragen & Scikit-Learn / XGBoost Pipeline</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a class="action-chip" href="https://github.com/Alisa-debug777/food-delivery-analytics-yizhaporuch" target="_blank"><span data-lang="uk">Код на GitHub ↗</span><span data-lang="en">GitHub Code ↗</span><span data-lang="de">GitHub-Code ↗</span></a>
+      </div>
+    </div>
+    <div class="content-body">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab('s9', 'code_sql', this)">
+          <span data-lang="uk">SQL (BigQuery: Очищення + КП)</span>
+          <span data-lang="en">SQL (BigQuery: Cleaning + KQs)</span>
+          <span data-lang="de">SQL (BigQuery: Bereinigung + KQs)</span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('s9', 'code_py_ml', this)">
+          <span data-lang="uk">Python (Pipeline + TimeSeriesSplit + XGBoost)</span>
+          <span data-lang="en">Python (Pipeline + TimeSeriesSplit + XGBoost)</span>
+          <span data-lang="de">Python (Pipeline + TimeSeriesSplit + XGBoost)</span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('s9', 'code_py_ab', this)">
+          <span data-lang="uk">Python (A/B-тест + Поправка Бонферроні)</span>
+          <span data-lang="en">Python (A/B Test + Bonferroni Correction)</span>
+          <span data-lang="de">Python (A/B-Test + Bonferroni-Korrektur)</span>
+        </button>
+      </div>
+
+      <div id="code_sql" class="tab-panel active">
+        <pre class="code-block">-- 1. Очищення замовлень та розрахунок доходу сервісу (BigQuery)
+WITH dedup_orders AS (
+  SELECT *, ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY order_datetime) AS rn
+  FROM `yizhaporuch.raw_orders`
+)
+SELECT
+  o.order_id, o.order_datetime, o.customer_id, o.restaurant_id, o.courier_id,
+  LOWER(TRIM(o.payment_method)) AS payment_method,
+  ABS(o.discount_uah) AS discount_uah,
+  CASE WHEN o.status = 'delivered'
+       THEN ROUND(o.subtotal_uah * r.commission_rate + o.delivery_fee - ABS(o.discount_uah), 2)
+       ELSE 0 END AS platform_revenue_uah,
+  w.condition AS weather_condition
+FROM dedup_orders o
+JOIN `yizhaporuch.restaurants` r USING (restaurant_id)
+LEFT JOIN `yizhaporuch.weather_daily` w
+  ON r.city = w.city AND DATE(o.order_datetime) = w.weather_date
+WHERE o.rn = 1
+  AND o.distance_km &gt; 0 AND o.distance_km &lt;= 50
+  AND (o.delivery_time_min IS NULL OR (o.delivery_time_min &gt;= 0 AND o.delivery_time_min &lt;= 300));</pre>
+      </div>
+
+      <div id="code_py_ml" class="tab-panel">
+        <pre class="code-block"># Порівняння LinearRegression, Ridge, LASSO та XGBoost з часовою крос-валідацією
+tscv = TimeSeriesSplit(n_splits=5)
+ols = make_pipeline(make_pre(num_cols), LinearRegression()).fit(X_train, y_train)
+
+xgb = make_pipeline(make_pre(num_cols), XGBRegressor(random_state=42, n_jobs=-1))
+param_dist = {
+    'xgbregressor__n_estimators': [200, 400, 600],
+    'xgbregressor__max_depth': [3, 4, 5, 6],
+    'xgbregressor__learning_rate': [0.03, 0.05, 0.1],
+    'xgbregressor__subsample': [0.8, 1.0]
+}
+search = RandomizedSearchCV(xgb, param_dist, n_iter=12, cv=tscv,
+                            scoring='neg_mean_absolute_error', random_state=42, n_jobs=-1)
+search.fit(X_train, y_train)
+# Правило вибору: якщо різниця MAE < 0.05 хв, беремо інтерпретовану лінійну регресію (MAE 4.58 хв)</pre>
+      </div>
+
+      <div id="code_py_ab" class="tab-panel">
+        <pre class="code-block"># Перевірка A/B-тесту нового checkout на рівні сесій, клієнтів та платформ
+from statsmodels.stats.proportion import proportions_ztest
+from scipy.stats import mannwhitneyu
+
+# 1. Загальна конверсія: 11.20% -> 12.42% (+1.22 п.п., p = 0.0008)
+stat, p_val = proportions_ztest(count=[conv_B, conv_A], nobs=[n_B, n_A])
+
+# 2. Сегментація по платформах із поправкою Бонферроні (alpha = 0.05 / 3)
+# iOS: +2.02 п.п., p = 0.0005 < 0.0167 -> статистично значущо!
+# 3. Перевірка на рівні унікальних клієнтів (per-user): p = 0.0014</pre>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>
+        <span class="brand-mark">ЇжаПоруч</span> •
+        <span data-lang="uk">Google Sheets + SQL + Tableau + Python</span>
+        <span data-lang="en">Google Sheets + SQL + Tableau + Python</span>
+        <span data-lang="de">Google Sheets + SQL + Tableau + Python</span>
+      </span>
+      <span>9 / 12</span>
+    </div>
+    <div class="progress-bar" style="width: 75.00%;"></div>
+  </section>
+
+  <!-- SLIDE 10: BUSINESS RECOMMENDATIONS -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-tag">09 • <span data-lang="uk">Бізнес-рекомендації</span><span data-lang="en">Actionable Recommendations</span><span data-lang="de">Handlungsempfehlungen</span></div>
+        <div class="slide-title">
+          <span data-lang="uk">5 управлінських рішень на основі даних проєкту</span>
+          <span data-lang="en">5 Data-Driven Decisions to Boost Margin, Conversion & SLA</span>
+          <span data-lang="de">5 datengestützte Entscheidungen für Marge, Conversion & SLA</span>
+        </div>
+      </div>
+    </div>
+    <div class="content-body">
+      <div class="grid-2">
+        <div class="card">
+          <h3>
+            <span data-lang="uk">Маркетинг, юніт-економіка та продукт</span>
+            <span data-lang="en">Marketing, Unit Economics &amp; Product</span>
+            <span data-lang="de">Marketing, Unit Economics &amp; Produkt</span>
+          </h3>
+          <ul class="clean-list">
+            <li>
+              <span data-lang="uk"><strong>1. Масштабувати Referral-канал:</strong> CAC 100 ₴ дає 1 551 ₴ доходу на клієнта (15,5×); перерозподілити частину бюджету зі збиткового TikTok (CAC 414 ₴ vs 365 ₴, 0,88×).</span>
+              <span data-lang="en"><strong>1. Scale Referral channel:</strong> CAC of 100 ₴ yields 1,551 ₴ platform revenue per customer (15.5×); shift budget away from unprofitable TikTok (CAC 414 ₴ vs. 365 ₴, 0.88×).</span>
+              <span data-lang="de"><strong>1. Referral-Kanal skalieren:</strong> CAC von 100 ₴ bringt 1.551 ₴ Plattformumsatz pro Kunde (15,5×); Budget von unrentablem TikTok (CAC 414 ₴ vs. 365 ₴, 0,88×) umschichten.</span>
+            </li>
+            <li>
+              <span data-lang="uk"><strong>2. Переглянути економіку промокодів:</strong> перевірити окупність повторних замовлень після <code>WELCOME20</code> та <code>FRIDAY15</code> (дохід 41 і 53 ₴ проти 140 ₴ без промо).</span>
+              <span data-lang="en"><strong>2. Re-evaluate promo economics:</strong> verify repeat-order payback for <code>WELCOME20</code> and <code>FRIDAY15</code> (platform revenue 41 ₴ and 53 ₴ vs. 140 ₴ without promo).</span>
+              <span data-lang="de"><strong>2. Gutschein-Ökonomie prüfen:</strong> Wiederkauf-Rentabilität von <code>WELCOME20</code> und <code>FRIDAY15</code> prüfen (Plattformumsatz 41 ₴ bzw. 53 ₴ vs. 140 ₴ ohne Gutschein).</span>
+            </li>
+            <li>
+              <span data-lang="uk"><strong>3. Запустити новий checkout на 100% трафіку:</strong> починати реліз з iOS (+2,02 п.п. конверсії, p = 0,0005) без ризику для середнього чека.</span>
+              <span data-lang="en"><strong>3. Roll out new checkout to 100% traffic:</strong> start with iOS (+2.02 pp conversion, p = 0.0005) with no risk to average order value.</span>
+              <span data-lang="de"><strong>3. Neuen Checkout auf 100% Traffic ausrollen:</strong> Start mit iOS (+2,02 Pp. Conversion, p = 0,0005) ohne Risiko für den Warenkorbwert.</span>
+            </li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>
+            <span data-lang="uk">Операційна логістика та ML у застосунку</span>
+            <span data-lang="en">Delivery Operations &amp; In-App ML</span>
+            <span data-lang="de">Lieferlogistik &amp; In-App-ML</span>
+          </h3>
+          <ul class="clean-list">
+            <li>
+              <span data-lang="uk"><strong>4. Замінити формулу прогнозу часу в застосунку на ML-модель:</strong> зменшити похибку з 8,53 до 4,58 хв (−46%), щоб формувати реалістичні очікування клієнтів.</span>
+              <span data-lang="en"><strong>4. Replace app ETA formula with ML model:</strong> cut error from 8.53 to 4.58 min (−46%) to set realistic customer expectations.</span>
+              <span data-lang="de"><strong>4. App-ETA-Formel durch ML-Modell ersetzen:</strong> Fehler von 8,53 auf 4,58 Min. (−46%) senken für realistische Kundenerwartungen.</span>
+            </li>
+            <li>
+              <span data-lang="uk"><strong>5. Динамічне керування кур'єрами у сніг і години пік:</strong> обмежувати призначення велокур'єрів у снігопад (71,8% запізнень) та закладати буфер часу для новачків (&lt; 60 днів досвіду).</span>
+              <span data-lang="en"><strong>5. Dynamic dispatch in snow &amp; peak hours:</strong> restrict bike dispatch in snow (71.8% late rate) and add time buffers for rookies (&lt; 60 days tenure).</span>
+              <span data-lang="de"><strong>5. Dynamische Disposition bei Schnee &amp; Spitzenzeiten:</strong> Fahrräder bei Schnee begrenzen (71,8% Verspätungen) und Puffer für neue Fahrer (&lt; 60 Tage) einplanen.</span>
+            </li>
+          </ul>
+          <div class="callout green" style="margin-top:10px;">
+            <span data-lang="uk"><strong>Очікуваний ефект:</strong> зростання конверсії checkout (+1,22 п.п.), зниження частки критичних запізнень (&gt;20 хв) та захист рейтингу клієнтів вище 4,4.</span>
+            <span data-lang="en"><strong>Expected impact:</strong> higher checkout conversion (+1.22 pp), fewer severe delays (&gt;20 min), and customer ratings protected above 4.4.</span>
+            <span data-lang="de"><strong>Erwarteter Effekt:</strong> höhere Checkout-Conversion (+1,22 Pp.), weniger schwere Verspätungen (&gt;20 Min.) und Kundenbewertungen über 4,4.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>
+        <span class="brand-mark">ЇжаПоруч</span> •
+        <span data-lang="uk">Бізнес-цінність • Google Sheets + SQL + Tableau + Python</span>
+        <span data-lang="en">Business Value • Google Sheets + SQL + Tableau + Python</span>
+        <span data-lang="de">Business Value • Google Sheets + SQL + Tableau + Python</span>
+      </span>
+      <span>10 / 12</span>
+    </div>
+    <div class="progress-bar" style="width: 83.33%;"></div>
+  </section>
+
+  <!-- SLIDE 11: LIMITATIONS & NEXT STEPS -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-tag">10 • <span data-lang="uk">Обмеження та наступні кроки</span><span data-lang="en">Limitations & Roadmap</span><span data-lang="de">Limitationen & Nächste Schritte</span></div>
+        <div class="slide-title">
+          <span data-lang="uk">Методологічні обмеження та план розвитку аналітики</span>
+          <span data-lang="en">Analytical Limitations & Next Iteration Roadmap</span>
+          <span data-lang="de">Methodische Einschränkungen & Weiterentwicklung</span>
+        </div>
+      </div>
+    </div>
+    <div class="content-body">
+      <div class="grid-2">
+        <div class="card">
+          <h3>
+            <span data-lang="uk">Обмеження дослідження</span>
+            <span data-lang="en">Study Limitations</span>
+            <span data-lang="de">Limitationen der Studie</span>
+          </h3>
+          <ul class="clean-list">
+            <li>
+              <span data-lang="uk"><strong>Кореляція ≠ причинність:</strong> дані синтетичні; усі висновки, окрім рандомізованого A/B-тесту checkout, є спостережними.</span>
+              <span data-lang="en"><strong>Correlation ≠ causation:</strong> data is synthetic; except for the randomized checkout A/B test, findings are observational.</span>
+              <span data-lang="de"><strong>Korrelation ≠ Kausalität:</strong> Daten sind synthetisch; außer dem Checkout-A/B-Test sind alle Ergebnisse beobachtend.</span>
+            </li>
+            <li>
+              <span data-lang="uk"><strong>Неповнота оцінок:</strong> рейтинг залишають лише <strong>44,7%</strong> клієнтів (можливе зміщення вибірки в бік крайніх емоцій).</span>
+              <span data-lang="en"><strong>Partial ratings:</strong> only <strong>44.7%</strong> of customers leave a rating (potential response bias toward extreme experiences).</span>
+              <span data-lang="de"><strong>Unvollständige Bewertungen:</strong> nur <strong>44,7%</strong> der Kunden bewerten (mögliche Verzerrung hin zu extremen Erfahrungen).</span>
+            </li>
+            <li>
+              <span data-lang="uk"><strong>Старт історії 01.01.2024:</strong> частка «нових» клієнтів у перші місяці 2024 року технічно завищена.</span>
+              <span data-lang="en"><strong>History start 01.01.2024:</strong> share of "new" customers in early 2024 is technically overstated.</span>
+              <span data-lang="de"><strong>Historienstart 01.01.2024:</strong> Anteil „neuer“ Kunden Anfang 2024 ist technisch überhöht.</span>
+            </li>
+            <li>
+              <span data-lang="uk"><strong>Допущення ML-моделі:</strong> модель використовує фактичну погоду замість прогнозу погоди та передбачає, що кур'єр уже призначений.</span>
+              <span data-lang="en"><strong>ML assumptions:</strong> uses realized weather rather than weather forecast and assumes a courier is already assigned.</span>
+              <span data-lang="de"><strong>ML-Annahmen:</strong> nutzt Ist-Wetter statt Wettervorhersage und setzt bereits zugewiesene Fahrer voraus.</span>
+            </li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>
+            <span data-lang="uk">Наступні кроки (Next Steps)</span>
+            <span data-lang="en">Next Steps</span>
+            <span data-lang="de">Nächste Schritte</span>
+          </h3>
+          <ul class="clean-list">
+            <li>
+              <span data-lang="uk"><strong>A/B-тест промокоду WELCOME20:</strong> виміряти реальний інкрементальний приріст повторних замовлень (Retention uplift) проти контрольної групи.</span>
+              <span data-lang="en"><strong>WELCOME20 promo A/B test:</strong> measure true incremental repeat-order lift (retention uplift) against a control group.</span>
+              <span data-lang="de"><strong>A/B-Test für WELCOME20:</strong> Tatsächlichen Uplift bei Wiederkäufen (Retention) gegen eine Kontrollgruppe messen.</span>
+            </li>
+            <li>
+              <span data-lang="uk"><strong>Продакшен-інтеграція ML:</strong> підключити API прогнозу погоди, завантаженість кухні ресторану в реальному часі та кількість вільних кур'єрів у зоні.</span>
+              <span data-lang="en"><strong>Production ML integration:</strong> connect weather forecast API, real-time kitchen load, and available courier supply per zone.</span>
+              <span data-lang="de"><strong>Produktive ML-Integration:</strong> Wettervorhersage-API, Echtzeit-Küchenauslastung und freie Fahrer pro Zone anbinden.</span>
+            </li>
+            <li>
+              <span data-lang="uk"><strong>Автоматизований моніторинг SLA:</strong> алерти в Tableau / Slack при зростанні частки запізнень у Києві вище 30%.</span>
+              <span data-lang="en"><strong>Automated SLA monitoring:</strong> configure Tableau / Slack alerts when Kyiv late delivery share exceeds 30%.</span>
+              <span data-lang="de"><strong>Automatisiertes SLA-Monitoring:</strong> Tableau- / Slack-Alerts bei Verspätungsquoten über 30% in Kyjiw einrichten.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>
+        <span class="brand-mark">ЇжаПоруч</span> •
+        <span data-lang="uk">Розвиток аналітики • Google Sheets + SQL + Tableau + Python</span>
+        <span data-lang="en">Analytics Roadmap • Google Sheets + SQL + Tableau + Python</span>
+        <span data-lang="de">Analytics-Roadmap • Google Sheets + SQL + Tableau + Python</span>
+      </span>
+      <span>11 / 12</span>
+    </div>
+    <div class="progress-bar" style="width: 91.66%;"></div>
+  </section>
+
+  <!-- SLIDE 12: CLOSING & LINKS -->
+  <section class="slide title-slide">
+    <div>
+      <div class="badge">
+        <span data-lang="uk">Дякую за увагу</span>
+        <span data-lang="en">Thank You</span>
+        <span data-lang="de">Vielen Dank für Ihre Aufmerksamkeit</span>
+      </div>
+      <h1>
+        <span data-lang="uk">Їжа<span>Поруч</span> — Артефакти проєкту</span>
+        <span data-lang="en">Їжа<span>Поруч</span> — Project Deliverables</span>
+        <span data-lang="de">Їжа<span>Поруч</span> — Projektartefakte</span>
+      </h1>
+      <p class="lead">
+        <span data-lang="uk">Увесь аналіз виконано у <strong>Google Sheets</strong>, <strong>SQL</strong>, <strong>Tableau</strong> та <strong>Python</strong>. Повні матеріали доступні за посиланнями нижче.</span>
+        <span data-lang="en">All analysis completed across <strong>Google Sheets</strong>, <strong>SQL</strong>, <strong>Tableau</strong>, and <strong>Python</strong>. Full project deliverables are linked below.</span>
+        <span data-lang="de">Die gesamte Analyse erfolgte in <strong>Google Sheets</strong>, <strong>SQL</strong>, <strong>Tableau</strong> und <strong>Python</strong>. Alle Projektartefakte finden Sie unter den Links unten.</span>
+      </p>
+      <div class="hero-links">
+        <a class="hero-btn primary" href="https://public.tableau.com/views/tableaufinal_project/Story1?:language=en-US&:sid=&:redirect=auth&:display_count=n&:origin=viz_share_link" target="_blank" rel="noopener">
+          📊 <span data-lang="uk">Tableau Public Story (Дашборди)</span><span data-lang="en">Tableau Public Story (Dashboards)</span><span data-lang="de">Tableau Public Story (Dashboards)</span>
+        </a>
+        <a class="hero-btn secondary" href="https://github.com/Alisa-debug777/food-delivery-analytics-yizhaporuch" target="_blank" rel="noopener">
+          💻 GitHub: Alisa-debug777/food-delivery-analytics-yizhaporuch
+        </a>
+      </div>
+    </div>
+    <div class="meta-grid">
+      <div class="meta-item">
+        <label>Google Sheets</label>
+        <span><span data-lang="uk">Зведені таблиці та аудит даних</span><span data-lang="en">Pivot Tables &amp; Data Audit</span><span data-lang="de">Pivot-Tabellen &amp; Daten-Audit</span></span>
+      </div>
+      <div class="meta-item">
+        <label>SQL (BigQuery)</label>
+        <span>01_load → 04_views_for_tableau.sql</span>
+      </div>
+      <div class="meta-item">
+        <label><span data-lang="uk">Tableau та Python</span><span data-lang="en">Tableau &amp; Python</span><span data-lang="de">Tableau &amp; Python</span></label>
+        <span><span data-lang="uk">Story + EDA та ML ноутбуки</span><span data-lang="en">Story + EDA &amp; ML Notebooks</span><span data-lang="de">Story + EDA- &amp; ML-Notebooks</span></span>
+      </div>
+      <div class="meta-item">
+        <label><span data-lang="uk">Авторка</span><span data-lang="en">Author</span><span data-lang="de">Autorin</span></label>
+        <span>Alisa Andrieieva • 2026</span>
+      </div>
+    </div>
+    <div class="progress-bar" style="width: 100%;"></div>
+  </section>
+
+</div>
+
+<!-- MODAL FOR FULL CODE SNIPPETS -->
+<div class="modal-backdrop" id="codeModal" onclick="if(event.target===this) closeModal()">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 id="modalTitle" style="color:var(--secondary); font-size:18px;">Код проєкту</h3>
+      <button class="close-modal" onclick="closeModal()">✕ Закрити</button>
+    </div>
+    <pre class="code-block" id="modalBody"></pre>
+  </div>
+</div>
+
+<!-- BOTTOM CONTROLS -->
+<div class="controls">
+  <div style="display:flex; align-items:center; gap:12px;">
+    <strong>ЇжаПоруч</strong>
+    <div class="lang-switcher" title="Switch presentation language">
+      <button class="lang-btn active" onclick="setLang('uk', this)">🇺🇦 UA</button>
+      <button class="lang-btn" onclick="setLang('en', this)">🇬🇧 EN</button>
+      <button class="lang-btn" onclick="setLang('de', this)">🇩🇪 DE</button>
+    </div>
+  </div>
+  <div class="nav-buttons">
+    <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">←</button>
+    <span id="slideCounter" style="min-width: 58px; text-align: center; font-weight: 700;">1 / 12</span>
+    <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">→</button>
+  </div>
+</div>
+
+<script>
+  let currentSlide = 0;
+  const slides = document.querySelectorAll('.slide');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const counter = document.getElementById('slideCounter');
+  let activeLang = 'uk';
+
+  function updateSlides() {
+    slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+    counter.textContent = `${currentSlide + 1} / ${slides.length}`;
+    prevBtn.disabled = currentSlide === 0;
+    nextBtn.disabled = currentSlide === slides.length - 1;
+  }
+
+  function changeSlide(dir) {
+    const next = currentSlide + dir;
+    if (next >= 0 && next < slides.length) {
+      currentSlide = next;
+      updateSlides();
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (document.getElementById('codeModal').classList.contains('open')) {
+      if (e.key === 'Escape') closeModal();
+      return;
+    }
+    if (e.key === 'ArrowRight' || e.key === ' ') {
+      e.preventDefault();
+      changeSlide(1);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      changeSlide(-1);
+    }
+  });
+
+  function updateSelectOptionsLang(lang) {
+    document.querySelectorAll('select option[data-opt-uk]').forEach(opt => {
+      const val = opt.getAttribute('data-opt-' + lang);
+      if (val) opt.textContent = val;
+    });
+  }
+
+  function setLang(lang, btn) {
+    activeLang = lang;
+    document.body.className = 'lang-' + lang;
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    updateSelectOptionsLang(lang);
+    renderCityChart();
+    const activeWeatherBtn = document.querySelector('#w_snow.active') ? 'snow' : 'clear';
+    const btnEl = document.getElementById(activeWeatherBtn === 'snow' ? 'w_snow' : 'w_clear');
+    updateWeatherChart(activeWeatherBtn, btnEl);
+  }
+
+  function switchTab(slidePrefix, panelId, btn) {
+    const parent = btn.closest('.content-body');
+    parent.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    parent.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(panelId).classList.add('active');
+  }
+
+  const cityData = [
+    { name: { uk: 'Київ (Kyiv)', en: 'Kyiv', de: 'Kyjiw' }, rev: 40.9, late: 33.1, ontime: 66.9 },
+    { name: { uk: 'Харків (Kharkiv)', en: 'Kharkiv', de: 'Charkiw' }, rev: 17.8, late: 30.4, ontime: 69.6 },
+    { name: { uk: 'Одеса (Odesa)', en: 'Odesa', de: 'Odessa' }, rev: 16.2, late: 27.0, ontime: 73.0 },
+    { name: { uk: 'Львів (Lviv)', en: 'Lviv', de: 'Lwiw' }, rev: 14.1, late: 24.9, ontime: 75.1 },
+    { name: { uk: 'Дніпро (Dnipro)', en: 'Dnipro', de: 'Dnipro' }, rev: 11.0, late: 20.9, ontime: 79.1 }
+  ];
+
+  function renderCityChart() {
+    const metric = document.getElementById('cityMetricSelect').value;
+    const container = document.getElementById('cityChartContainer');
+    container.innerHTML = cityData.map(c => {
+      const val = c[metric];
+      const cls = metric === 'late' ? (val > 30 ? 'danger' : '') : (metric === 'ontime' ? 'green' : '');
+      const width = metric === 'rev' ? (val * 2.1) : val;
+      const cityLabel = c.name[activeLang] || c.name.uk;
+      return `
+        <div class="bar-row">
+          <div class="bar-meta"><span>${cityLabel}</span><span>${val.toFixed(1)}%</span></div>
+          <div class="bar-track"><div class="bar-fill ${cls}" style="width:${Math.min(width, 100)}%"></div></div>
+        </div>
+      `;
+    }).join('');
+  }
+  renderCityChart();
+
+  const weatherStats = {
+    clear: [
+      { label: { uk: 'Велосипед (bike)', en: 'Bike (bike)', de: 'Fahrrad (bike)' }, time: 39.3, late: 34.9, cls: '' },
+      { label: { uk: 'Авто (car)', en: 'Car (car)', de: 'Auto (car)' }, time: 35.6, late: 23.0, cls: 'green' },
+      { label: { uk: 'Самокат (scooter)', en: 'Scooter (scooter)', de: 'Scooter (scooter)' }, time: 34.1, late: 19.0, cls: 'green' }
+    ],
+    snow: [
+      { label: { uk: 'Велосипед (bike) — КРИТИЧНО', en: 'Bike (bike) — CRITICAL', de: 'Fahrrad (bike) — KRITISCH' }, time: 48.7, late: 71.8, cls: 'danger' },
+      { label: { uk: 'Авто (car)', en: 'Car (car)', de: 'Auto (car)' }, time: 38.8, late: 32.0, cls: '' },
+      { label: { uk: 'Самокат (scooter)', en: 'Scooter (scooter)', de: 'Scooter (scooter)' }, time: 38.3, late: 31.5, cls: '' }
+    ]
+  };
+
+  const weatherLabels = {
+    uk: { avg: 'Середній час', min: 'хв', late: 'Запізнення' },
+    en: { avg: 'Avg time', min: 'min', late: 'Late' },
+    de: { avg: 'Ø Zeit', min: 'Min.', late: 'Verspätung' }
+  };
+
+  function updateWeatherChart(cond, btn) {
+    document.getElementById('w_clear').classList.remove('active');
+    document.getElementById('w_snow').classList.remove('active');
+    btn.classList.add('active');
+    const container = document.getElementById('weatherChartContainer');
+    const lbl = weatherLabels[activeLang] || weatherLabels.uk;
+    container.innerHTML = weatherStats[cond].map(row => {
+      const rowLabel = row.label[activeLang] || row.label.uk;
+      return `
+        <div class="bar-row">
+          <div class="bar-meta">
+            <span>${rowLabel}</span>
+            <span>${lbl.avg}: <strong>${row.time} ${lbl.min}</strong> • ${lbl.late}: <strong>${row.late}%</strong></span>
+          </div>
+          <div class="bar-track"><div class="bar-fill ${row.cls}" style="width:${row.late}%"></div></div>
+        </div>
+      `;
+    }).join('');
+  }
+  updateWeatherChart('clear', document.getElementById('w_clear'));
+
+  const snippets = {
+    sql_ddl: {
+      title: 'SQL: ER-схема та побудова вітрини для Tableau (04_views_for_tableau.sql)',
+      code: `CREATE OR REPLACE VIEW \`yizhaporuch.orders_clean\` AS
+SELECT
+  o.order_id,
+  o.order_datetime,
+  EXTRACT(HOUR FROM o.order_datetime) AS order_hour,
+  o.customer_id,
+  c.city AS customer_city,
+  c.acquisition_channel,
+  c.is_loyalty,
+  o.restaurant_id,
+  r.cuisine,
+  o.courier_id,
+  cr.vehicle_type,
+  DATE_DIFF(DATE(o.order_datetime), cr.hire_date, DAY) AS courier_experience_days,
+  w.condition AS weather_condition,
+  o.distance_km,
+  o.promised_time_min,
+  o.delivery_time_min,
+  CASE WHEN o.delivery_time_min > o.promised_time_min THEN 1 ELSE 0 END AS is_late,
+  o.total_uah,
+  ROUND(o.subtotal_uah * r.commission_rate + o.delivery_fee - ABS(o.discount_uah), 2) AS platform_revenue
+FROM \`yizhaporuch.orders\` o
+JOIN \`yizhaporuch.customers\` c ON o.customer_id = c.customer_id
+JOIN \`yizhaporuch.restaurants\` r ON o.restaurant_id = r.restaurant_id
+LEFT JOIN \`yizhaporuch.couriers\` cr ON o.courier_id = cr.courier_id
+LEFT JOIN \`yizhaporuch.weather_daily\` w
+  ON r.city = w.city AND DATE(o.order_datetime) = w.weather_date;`
+    },
+    sql_clean: {
+      title: 'SQL: Перевірка якості даних (02_quality_checks.sql)',
+      code: `-- Видалення 140 дублікатів та 39 фізично неможливих записів
+SELECT
+  COUNT(*) AS clean_orders,
+  COUNTIF(status = 'delivered') AS delivered_orders,
+  ROUND(SUM(CASE WHEN status = 'delivered' THEN total_uah END), 2) AS gmv_uah,
+  ROUND(SUM(CASE WHEN status = 'delivered'
+    THEN subtotal_uah * commission_rate + delivery_fee - ABS(discount_uah) END), 2) AS platform_revenue_uah
+FROM \`yizhaporuch.orders_clean\`;
+-- Результат: 54 899 замовлень | 52 655 доставлених | GMV 31 593 547 грн | Дохід 6 687 664 грн`
+    },
+    sql_kq1: {
+      title: 'SQL: Ключові питання КП1 та КП2 (03_key_questions.sql)',
+      code: `-- КП1: Динаміка по роках та сезонність
+SELECT
+  EXTRACT(YEAR FROM order_datetime) AS yr,
+  COUNT(*) AS delivered_cnt,
+  ROUND(SUM(total_uah), 0) AS gmv_uah,
+  ROUND(AVG(total_uah), 1) AS avg_order_uah
+FROM \`yizhaporuch.orders_clean\`
+WHERE status = 'delivered'
+GROUP BY 1 ORDER BY 1;
+
+-- КП2: Парето-аналіз ресторанів (103 зі 186 дають 80% GMV)
+WITH rest_rev AS (
+  SELECT restaurant_id, SUM(total_uah) AS rev
+  FROM \`yizhaporuch.orders_clean\` WHERE status = 'delivered'
+  GROUP BY 1
+)
+SELECT COUNT(*) AS restaurants_for_80pct
+FROM (
+  SELECT restaurant_id,
+         SUM(rev) OVER (ORDER BY rev DESC) / SUM(rev) OVER () AS cum_share
+  FROM rest_rev
+) WHERE cum_share <= 0.80;`
+    },
+    sql_kq3: {
+      title: 'SQL: Запізнення за погодою, транспортом і досвідом курʼєрів (КП3–КП4)',
+      code: `SELECT
+  w.condition,
+  cr.vehicle_type,
+  COUNT(*) AS orders_cnt,
+  ROUND(AVG(o.delivery_time_min), 1) AS avg_delivery_min,
+  ROUND(100 * AVG(CASE WHEN o.delivery_time_min > o.promised_time_min THEN 1 ELSE 0 END), 1) AS late_pct
+FROM \`yizhaporuch.orders_clean\` o
+JOIN \`yizhaporuch.couriers\` cr USING (courier_id)
+LEFT JOIN \`yizhaporuch.weather_daily\` w ON o.city = w.city AND DATE(o.order_datetime) = w.weather_date
+WHERE o.status = 'delivered'
+GROUP BY 1, 2
+ORDER BY late_pct DESC;
+-- Результат: snow + bike = 71.8% запізнень (сер. час 48.7 хв)`
+    },
+    sql_kq5: {
+      title: 'SQL: Окупність каналів залучення та промокодів (КП5–КП6)',
+      code: `-- КП5: CAC проти доходу сервісу на клієнта
+SELECT
+  c.acquisition_channel,
+  COUNT(DISTINCT c.customer_id) AS customers,
+  ROUND(SUM(o.platform_revenue) / COUNT(DISTINCT c.customer_id), 0) AS rev_per_customer
+FROM \`yizhaporuch.customers\` c
+LEFT JOIN \`yizhaporuch.orders_clean\` o ON c.customer_id = o.customer_id AND o.status = 'delivered'
+GROUP BY 1;
+-- Referral: CAC 100 грн vs 1 551 грн доходу (15.5x)
+-- TikTok: CAC 414 грн vs 365 грн доходу (0.88x)`
+    },
+    py_eda: {
+      title: 'Python: Статистичні тести гіпотез (notebooks/01_eda_tests.ipynb)',
+      code: `from scipy.stats import mannwhitneyu, chi2_contingency
+
+# 1. Оцінки вчасних vs запізнених замовлень (4.51 vs 3.35; >20 хв: 2.56)
+u_stat, p_rating = mannwhitneyu(on_time_ratings, late_ratings, alternative='greater')
+print(f"Mann-Whitney p-value: {p_rating:.2e}")  # p < 0.001
+
+# 2. Скасування у сніг vs ясну погоду (6.50% vs 3.96%)
+chi2, p_cancel, _, _ = chi2_contingency(pd.crosstab(df['is_snow'], df['is_cancelled']))
+print(f"Chi2 p-value: {p_cancel:.2e}")  # p < 0.001`
+    },
+    py_ab: {
+      title: 'Python: Аналіз A/B-тесту Checkout (notebooks/01_eda_tests.ipynb)',
+      code: `from statsmodels.stats.proportion import proportions_ztest
+
+# Сесійний рівень: 11.20% -> 12.42% (+1.22 п.п., p = 0.0008)
+z_stat, p_sess = proportions_ztest([conv_B, conv_A], [n_B, n_A])
+
+# Рівень клієнтів (перевірка перетину 5 293 із 6 176 користувачів): p = 0.0014
+# Платформа iOS: +2.02 п.п., p = 0.0005 (значущо після поправки Бонферроні)`
+    },
+    py_ml: {
+      title: 'Python: ML-пайплайн прогнозування часу доставки (notebooks/02_model.ipynb)',
+      code: `from sklearn.pipeline import make_pipeline
+from sklearn.linear_model import LinearRegression, Ridge, Lasso
+from sklearn.model_selection import TimeSeriesSplit, GridSearchCV, RandomizedSearchCV
+from xgboost import XGBRegressor
+
+# Часове розбиття: train = 42 328, test = 10 327
+tscv = TimeSeriesSplit(n_splits=5)
+
+ols = make_pipeline(make_pre(num_cols), LinearRegression()).fit(X_train, y_train)
+# Test MAE: 4.58 хв (проти 8.53 хв у promised_time_min -> покращення на 46%)
+# З додаванням is_new_courier (<60 днів): MAE = 4.50 хв
+# Експеримент з prep_time_min: MAE = 3.53 хв (виключено як data leakage)`
+    }
+  };
+
+  function openModal(key) {
+    document.getElementById('modalTitle').textContent = snippets[key].title;
+    document.getElementById('modalBody').textContent = snippets[key].code;
+    document.getElementById('codeModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('codeModal').classList.remove('open');
+  }
+</script>
+</body>
+</html>
